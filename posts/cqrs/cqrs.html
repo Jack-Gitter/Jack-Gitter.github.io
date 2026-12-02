@@ -332,8 +332,7 @@ export class AirplaneUnitOfWork {
 			</p>
 
 			<h2>Postgres and CDC</h2>
-			<p>Postgres has extensive CDC support, especially with its configuration options. Traditionally CDC is done by looking at the WAL in order to get a list of 
-			actions which the database has performed. The WAL is cleaned up every so often, to maintain speed and performance requirements of the database. Consider
+			<p>Postgres has extensive CDC support, especially with its configuration options. With CDC, The WAL is cleaned up every so often, to maintain speed and performance requirements of the database. Consider
 			the event that a CDC consumer goes down at LSN 10, until LSN 100. If at any point before the consumer comes back up, the database decides to clear the WAL 
 			events between 10 and 100, the consumer will actually miss important changes! To combat this, historically the WAL will be written to a separate file, and CDC 
 			consumers will have to look to this file in the event the WAL no longer contains the changes they request. But postgres has a more elegant solution. Postres offers
@@ -348,16 +347,16 @@ export class AirplaneUnitOfWork {
 
                 <dl class="light-gray">
                   <dt>Broker</dt>
-                  <dd>A kafka broker is essentially a kafka server instance which typically will run only a singular kafka instance</dd>
+                  <dd>A kafka server instance typically running only a singular kafka instance</dd>
                   <dt>Topic</dt>
-                  <dd>A kafka topic is a named feed or log which consumers will subscribe to, in order to get events which are written to said topic. One topic can have multiple subscribers, and an event is not removed if consumed by a subscriber. It can be thought of as a logical grouping of messages</dd>
+                  <dd>A named feed or log which consumers will subscribe to, in order to get events which are written to said topic. One topic can have multiple subscribers, and an event is not removed if consumed by a subscriber. It can be thought of as a logical grouping of messages</dd>
                   <dt>Partition</dt>
-                  <dd>A kafka partition is a split of a kafka topic. A topic can be split amongst many different servers for reliability or scalability. Event ordering is only 
+                  <dd>A physical grouping of messages on a topic. A topic can be split amongst many different servers for reliability or scalability. Event ordering is only 
 			guarenteed within a kafka partition, and cannot be guarenteed across multiple partitions in a singular topic. Events can be routed to the same partition by 
-			specifying a message key. A partition can be thought of as a the physical grouping of messages on disk</dd>
+			specifying a message key</dd>
                   <dt>Consumer Group</dt>
-                  <dd>One or more conusmers which read data from topics. Kafka will manage the message group and evenly distribute the 
-			consumers within a message group to read from the underlying partitions of a topic, and rebalance in the event of new or leaving consumers. For example,
+                  <dd>One or more conusmers which read data from topics. Consumers will join a group, where a group is subscribed to one or more topics. Kafka will manage the message group and evenly distribute the 
+			consumers within the group to read from the underlying partitions of a topic, and rebalance in the event of new or leaving consumers. For example,
 			if there are 6 partitions of a topic, and 3 consumers, kafka will automatically allocated each consumer 2 partitions</dd>
                 </dl>
 			<h2>Kafka Setup</h2>
