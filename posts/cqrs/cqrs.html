@@ -11,19 +11,19 @@
 <body>
     <header>
         <h1>CQRS, Kafka, Debezium</h1>
-        <p class="date">October 20th, 2026</p>
+        <p class="date">December 2nd, 2026</p>
     </header>
     <main>
         <article>
             <a href="https://jack-gitter.github.io" class="top-right-button">🏠</a>
-			<h2>What is CQRS?</h2>
+			<h2>What Is CQRS?</h2>
 
 			<p>
-			CQRS, also known as command query response segregation, is a way to separate the models used for writing data and reading data. Within CQRS, a command is a request which
+			CQRS, also known as command query responsibility segregation, is a way to separate the models used for writing data and reading data. Within CQRS, a command is a request which
 			updates data, and a query is a request which fetches data. In the context of HTTP, these can be thought of as including, but not exclusive to POST, PATCH, PUT for commands, and GET for queries.
 			</p>
 
-			<h2>What CQRS is not</h2>
+			<h2>What CQRS Is Not</h2>
 			<p>
 			CQRS is not the same as DDD. It does not require a separate read database, does not require the use of domain events, eventual consistency, or CDC. 
 			At its heart, it is purely concerned with the separation of models for reading and writing, however it enables and is often talked about in the same context as DDD and scalability/performance. Another benefit is code simplicity and separation of concerns, keeping code quality high and repositories organized.
@@ -33,30 +33,29 @@
 
 			<p>
 			Although I did explicitly say that CQRS does not require the use of DDD in order to be considered CQRS, in my opinion, the strongest benefit of CQRS comes when utilizing
-			data modeling concepts found in DDD, such as aggregates. An aggregates main purpose is to protect business invariants and ensure that data remains consistent. As such,
+			data modeling concepts found in DDD, such as aggregates. An aggregate's main purpose is to protect business invariants and ensure that data remains consistent. As such,
 			aggregates often have to encompass many smaller entities in order to protect the rules of the business. Quite often the data required for UI pages does not encompass 
 			all of the data in the aggregate, and in some cases could even require data outside the bounds of any one specific aggregate. Because of this, it could become cumbersome to 
-			attempt to utilize the aggregate data model to fetch data, especially when no invariants need to be upheld for read operations. Because read operations do not udpate 
-			any data and therefore cannot violate any invaraints, SQL queries can be fine tuned and optimized to fetch exactly the data required by the UI without having to worry 
-			about upholding business rules. At its most simplest, this can just be implemented with a raw SQL query, selecting and joining any columns from within the same database.
-			This is CQRS at its most pure form, and often times it is enough in order to achieve great separation of concerns and performance increases!
+			attempt to utilize the aggregate data model to fetch data, especially when no invariants need to be upheld for read operations. Because read operations do not update 
+			any data and therefore cannot violate any invariants, SQL queries can be fine tuned and optimized to fetch exactly the data required by the UI without having to worry 
+			about upholding business rules. To keep it simple, this can just be implemented with a raw SQL query, selecting and joining any columns from within the same database.
+			This is CQRS at its most pure form, and oftentimes it is enough in order to achieve great separation of concerns and performance increases!
 			</p>
 
-			<h2>What is this post about?</h2>
+			<h2>What Is This Post About?</h2>
 
 			<p>
-			This post is an excersize taking CQRS to the extreme. Its exhibits a complex, 
-			way to encorporate CQRS with a scalable system. 
+			This post is an exercise taking CQRS to the extreme. It exhibits a complex way to incorporate CQRS with a scalable system. 
 			It is in no way what should be strived for out of the gate,
-			and is most likely only necessary with extremely hot read paths for thousands of requests a second. Starting with the aformentioned strategy of simply
-			separating DDD aggregate roots for writes and raw sql queries for reads is a great starting point for implementing CQRS.
+			and is most likely only necessary with extremely hot read paths for thousands of requests a second. Starting with the aforementioned strategy of simply
+			separating DDD aggregate roots for writes and raw SQL queries for reads is a great starting point for implementing CQRS.
 			</p>
 
 			<h2>Data Modeling and Technology</h2>
 
 			<p>
 			In order to implement this, I used AI (of course at this point), along with some other technologies. Firstly, I want to start with the framework and language, that
-			being NestJS and Typescript.
+			being NestJS and TypeScript.
 			</p>
 
 			<p>
@@ -115,8 +114,8 @@ constructor(private readonly commandBus: CommandBus) {}
 			</p>
 
 			<p>
-			In order to model the airplane aggregate and seat entity, we utilize Typeorm. In this example, I've merged the domain model with the typeorm entity to keep things simple,
-			although it could be argued it is against DDD and there should be a separate pure domain model living in the code which can be "materialized" from a database record. The airplane aggregate upholds the dummy invariants that I've invented for this project, which can be seen in the methods on the class. Again, this is only a snippet of the entity
+			In order to model the airplane aggregate and seat entity, we utilize TypeORM. In this example, I've merged the domain model with the TypeORM entity to keep things simple,
+			although it could be argued it is against DDD and there should be a separate pure domain model living in the code which can be "materialized" from a database record. The airplane aggregate upholds the dummy invariants that I've invented for this project, which can be seen in the methods on the class. Again, this is only a snippet of the entity.
 
 <pre class='prettyprint lang-typescript'>
 @Entity({ name: 'airplanes' })
@@ -253,7 +252,7 @@ export class Airplane {
 			</p>
 
 			<p>
-			Taking a look at at the commands themselves, it delegates the business logic to the aggregate root while utilizing a unit of work pattern in order to keep all entity adjustments transactionally consistent
+			Taking a look at the commands themselves, it delegates the business logic to the aggregate root while utilizing a unit of work pattern in order to keep all entity adjustments transactionally consistent.
 
 <pre class='prettyprint lang-typescript'> 
 @CommandHandler(CreateAirplaneCommand)
@@ -320,48 +319,48 @@ export class AirplaneUnitOfWork {
 			</p>
 
 			<h2>CDC</h2>
-			<p>CDC, or change data capture, is a way to keep track of row level changes of specific database tables. Often times, it is implemented by reading the 
+			<p>CDC, or change data capture, is a way to keep track of row level changes of specific database tables. Oftentimes, it is implemented by reading the 
 			database WAL to figure out which rows have been updated, deleted, or created. With CDC, it becomes possible to stream changes from a database directly 
 			into a queue to be processed by downstream services. With CDC enabled, each change is tracked in a global transaction log. 
 			In order to determine at which point in time a CDC consumer should start and end at, LSNs, or log sequence numbers, are used. They tell the database during 
-			which time period the client wants to receieve changes for. This allows for CDC events to be replayed, in the event that a client was down and missed CDC 
+			which time period the client wants to receive changes for. This allows for CDC events to be replayed, in the event that a client was down and missed CDC 
 			events during a specific duration of time. CDC also typically has different modes, either net changes or full changes. Net changes will, over a point in time, give the 
 			most recent state of each row which has been changed in the LSN window. 
 			Contrarily, full changes will give all the changes which have occurred to a specific row during the selected 
-			time. Full changes can be especially useful for event streaming, while net changes may be more useful for data warehousing applications
+			time. Full changes can be especially useful for event streaming, while net changes may be more useful for data warehousing applications.
 			</p>
 
 			<h2>Postgres and CDC</h2>
-			<p>Postgres has extensive CDC support, especially with its configuration options. With CDC, The WAL is cleaned up every so often, to maintain speed and performance requirements of the database. Consider
+			<p>Postgres has extensive CDC support, especially with its configuration options. With CDC, the WAL is cleaned up every so often, to maintain speed and performance requirements of the database. Consider
 			the event that a CDC consumer goes down at LSN 10, until LSN 100. If at any point before the consumer comes back up, the database decides to clear the WAL 
 			events between 10 and 100, the consumer will actually miss important changes! To combat this, historically the WAL will be written to a separate file, and CDC 
-			consumers will have to look to this file in the event the WAL no longer contains the changes they request. But postgres has a more elegant solution. Postres offers
+			consumers will have to look to this file in the event the WAL no longer contains the changes they request. But Postgres has a more elegant solution. Postgres offers
 			what is known as a logical replication slot. This slot keeps track of CDC consumers and what LSN each of them have consumed up to, so it knows what data from the WAL 
 			is safe to remove. This ensures that consumers will never miss any data, and the WAL will never be prematurely cleaned up.
 			</p>
 
 			<h2>Kafka</h2>
-			<p>Kafka is an event streaming platform which stores and streams real time events to consumers. In order to understand the next section, its important to know a couple
-			of key terms</p>
+			<p>Kafka is an event streaming platform which stores and streams real time events to consumers. In order to understand the next section, it's important to know a couple
+			of key terms.</p>
 
 
                 <dl class="light-gray">
                   <dt>Broker</dt>
-                  <dd>A kafka server instance typically running only a singular kafka instance</dd>
+                  <dd>A Kafka server typically running only a singular Kafka instance.</dd>
                   <dt>Topic</dt>
-                  <dd>A named feed or log which consumers will subscribe to, in order to get events which are written to said topic. One topic can have multiple subscribers, and an event is not removed if consumed by a subscriber. It can be thought of as a logical grouping of messages</dd>
+                  <dd>A named feed or log which consumers will subscribe to, in order to get events which are written to said topic. One topic can have multiple subscribers, and an event is not removed if consumed by a subscriber. It can be thought of as a logical grouping of messages.</dd>
                   <dt>Partition</dt>
                   <dd>A physical grouping of messages on a topic. A topic can be split amongst many different servers for reliability or scalability. Event ordering is only 
-			guarenteed within a kafka partition, and cannot be guarenteed across multiple partitions in a singular topic. Events can be routed to the same partition by 
-			specifying a message key</dd>
+			guaranteed within a Kafka partition, and cannot be guaranteed across multiple partitions in a singular topic. Events can be routed to the same partition by 
+			specifying a message key.</dd>
                   <dt>Consumer Group</dt>
-                  <dd>One or more conusmers which read data from topics. Consumers will join a group, where a group is subscribed to one or more topics. Kafka will manage the message group and evenly distribute the 
+                  <dd>One or more consumers which read data from topics. Consumers will join a group, where a group is subscribed to one or more topics. Kafka will manage the message group and evenly distribute the 
 			consumers within the group to read from the underlying partitions of a topic, and rebalance in the event of new or leaving consumers. For example,
-			if there are 6 partitions of a topic, and 3 consumers, kafka will automatically allocated each consumer 2 partitions</dd>
+			if there are 6 partitions of a topic, and 3 consumers, Kafka will automatically allocate each consumer 2 partitions.</dd>
                 </dl>
 			<h2>Kafka Setup</h2>
-			<p>For this project, we have a kafka instance running in a docker container, with a two topics, "airplane" and "seats", and a single partition per each. Within 
-			this project, we are subscribing to the kafka topics in a separate nestjs application specifically designed to consume and replicate events to our read database, called a projector.
+			<p>For this project, we have a Kafka instance running in a Docker container, with two topics, "airplane" and "seats", and a single partition per each. Within 
+			this project, we are subscribing to the Kafka topics in a separate NestJS application specifically designed to consume and replicate events to our read database, called a projector.
 			</p>
 
 
@@ -375,7 +374,7 @@ export class AirplaneUnitOfWork {
             <div class="image-description-block">
 			<img src="./images/airplane_messages.png" style="width:100%">
                 <p>
-				Events in the kafka topic for airplanes
+				Events in the Kafka topic for airplanes
                 </p>
             </div>
 
@@ -453,25 +452,25 @@ export class CdcConsumer implements OnModuleInit, OnModuleDestroy {
 </pre>
 
 			<h2>Debezium</h2>
-			<p>Debezium is the glue that holds together the CDC and Kafka. Debezium automatically connects to postgres and will output CDC events which have been written
-			to the WAL into our kafka topic based on which table the cdc event came from. This
-			debezium instance is also running on a docker container and is setup to subscribe to postgres with the aformentioned logical replication slot. Debezium will publish the  
-			change event into the kafka topic, so that consumers will have all the information required to do their own tasks. 
+			<p>Debezium is the glue that holds together the CDC and Kafka. Debezium automatically connects to Postgres and will output CDC events which have been written
+			to the WAL into our Kafka topic based on which table the CDC event came from. This
+			Debezium instance is also running on a Docker container and is set up to subscribe to Postgres with the aforementioned logical replication slot. Debezium will publish the  
+			change event into the Kafka topic, so that consumers will have all the information required to do their own tasks. 
 			</p>
 
 			<h2>Two Postgres Databases</h2>
-			<p>The main point of this architecture is so that we can have a consumer which reads our kafka topic and writes 
-			to a separate postgres database, on an entirely different server. This postgres database instance will be specifically used for reading data. Not only will the server
+			<p>The main point of this architecture is so that we can have a consumer which reads our Kafka topic and writes 
+			to a separate Postgres database, on an entirely different server. This Postgres database instance will be specifically used for reading data. Not only will the server
 			be scalable independently of our write database, but the tables and models within the database will differ completely. This gives us the ability to cater directly
 			to what our UI is going to need to display to users, aggregating data across different tables in the write database, or utilizing different indexes which might slow down
-			updates or insertions on the write database. This also increases fault tolerance. Read paths of the application will continue to operate if the write db goes down, 
-			and vice versa. It also allows for sharding of data more easily, as distributed writes and transactions are much more difficult than distributed reads, and we can choose to shard read data while keeping write data all in one place
+			updates or insertions on the write database. This also increases fault tolerance. Read paths of the application will continue to operate if the write database goes down, 
+			and vice versa. It also allows for sharding of data more easily, as distributed writes and transactions are much more difficult than distributed reads, and we can choose to shard read data while keeping write data all in one place.
 			</p>
 
 			<h2>Two APIs</h2>
 			<p>
 			To organize this project, there are two main APIs which should be noted. The first is the API which handles direct HTTP requests from clients, 
-			both the command side and read side. The read side will consume from the read-only postgres database and serve the read models which we have created via the debezium + kafka replication process. The second API is for consuming the messages from kafka, transforming them, and writing them over to the read database. This style of application is known as a projector, as it "projects" data to a downstream system 
+			both the command side and read side. The read side will consume from the read-only Postgres database and serve the read models which we have created via the Debezium + Kafka replication process. The second API is for consuming the messages from Kafka, transforming them, and writing them over to the read database. This style of application is known as a projector, as it "projects" data to a downstream system. 
 			</p>
 
 <pre class='prettyprint lang-typescript'> 
@@ -600,8 +599,8 @@ export class BookingActivityProjector {
 </pre>
 
 			<h2>Why?</h2>
-			<p>Now with all this complexity, you might be asking why? Well, because I wanted to. But from a professinal standpoint, most of the time something like this 
-			wont be necessary. The benefits of CQRS can vastly different depending on how far you want to take it, anywhere from simple code organization to being able 
+			<p>Now with all this complexity, you might be asking why? Well, because I wanted to. But from a professional standpoint, most of the time something like this 
+			won't be necessary. The benefits of CQRS can be vastly different depending on how far you want to take it, anywhere from simple code organization to being able 
 			to scale each and every part of your application to your specific needs. In this case, the separate read model and read database allow for the read database
 			to be scaled completely separately from the write database, in the event that our system has to serve an absurd amount of read requests per second, but not a 
 			lot of write requests. 

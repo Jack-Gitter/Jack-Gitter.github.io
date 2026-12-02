@@ -26,7 +26,7 @@
                the application can handle these changes or if intervention is needed. Integration testing allows for this process to be automated, 
                and ensures proper communication between an application and its dependencies. 
             </p>
-            <h1>Test Containers</h1>
+            <h1>TestContainers</h1>
             <p>
                 Using Docker TestContainers, it is very easy to spin up instances of any dependency that is available to be run via Docker. 
                 In order to make sure that an application interacts with another service properly, TestContainers can be used to manage an instance of another
@@ -112,7 +112,7 @@ export class HomesService {
             <h1>Databases and Running Migrations on TestContainers</h1>
             <p>
             TypeORM is used to manage database connections, entities, and migrations. In this application, there is 
-             a singular home entity 
+             a singular home entity. 
 
 
 <pre class='prettyprint lang-typescript'>
@@ -158,7 +158,7 @@ export class Home {
 
 
 <p>
-In order to generate database tables, TypeORM was used to create migrations automatically based on the entity
+In order to generate database tables, TypeORM was used to create migrations automatically based on the entity.
 </p>
 
 <pre class='prettyprint lang-typescript'>
@@ -183,7 +183,7 @@ export class Init1748110788902 implements MigrationInterface {
 </pre>
 <p>
 These migrations are run against the database upon startup, to ensure the database is in a consistent state and allows our application to interact with it properly. When running tests, the goal is to have the database schema identical to the schema that exists in the primary database. As such,
-the same TypeORM migrations are ran on the TestContainers database to ensure consistency 
+the same TypeORM migrations are ran on the TestContainers database to ensure consistency. 
 </p>
 
 <pre class='prettyprint lang-typescript'>
@@ -236,14 +236,14 @@ describe(HomesService.name, () =&gt {
   });
 })</pre>
     <p>
-    The TestContainer setup begins in the <span class='inline-code'>beforeAll()</span> method, creating the postgres database. In the <span class='inline-code'>beforeEach()</span> method, 
+    The TestContainer setup begins in the <span class='inline-code'>beforeAll()</span> method, creating the Postgres database. In the <span class='inline-code'>beforeEach()</span> method, 
         the database connection is initialized via TypeORM. Because  the path to the migrations file is specified, 
-        and the migrationsrun field set to true, the migrations that are run on the primary database are also run on the test database. 
-        To connect to the test database, the container connection information is used in the datasource</p>
+        and the migrationsRun field set to true, the migrations that are run on the primary database are also run on the test database. 
+        To connect to the test database, the container connection information is used in the datasource.</p>
             <h1>Seeding TestContainers</h1>
             <p>
                 With the database set up, the next step is to seed it. There are a number of different ways to do so.
-                One would be to seed on a per-test basis, making it extremely clear what the tests should return 
+                One would be to seed on a per-test basis, making it extremely clear what the tests should return. 
 
 <pre class='prettyprint lang-typescript'>
 it('Fetches homes properly', async () =&gt {
@@ -256,7 +256,7 @@ it('Fetches homes properly', async () =&gt {
                 <p>
                 Another way would be to have a seed script initialize the database with random data. In order to develop locally, I have developed 
                 a seed script that can run on a local database to populate some example homes. This can also be used the test container, so that
-                the seeding script works both for testing and local development
+                the seeding script works both for testing and local development.
                 </p>
 
 <pre class='prettyprint lang-typescript'>
@@ -401,7 +401,7 @@ if (require.main === module) {
 }
 </pre>
         <p>
-        With these approaches, the communication between our application and a real database can be tested in a repeatable, maintainable manner
+        With these approaches, the communication between our application and a real database can be tested in a repeatable, maintainable manner.
         </p>
             <h1>Contract Testing</h1>
             <p>
@@ -412,13 +412,13 @@ if (require.main === module) {
             Contract testing is a way to ensure that one service implements the contract of the service it is calling properly: making HTTP requests 
             with the proper path parameters, the proper types in the JSON body, etc. This can all occur without needing a full instance of an application 
             running. A service can simply generate its contract, a definition of what it expects to receive, distribute it to other services, and then
-            those services can run tests using the contract
+            those services can run tests using the contract.
             </p>
             <h1>OpenAPI Specification</h1>
             <p>
             One common API contract format is the OpenAPI standard format. This is either a YAML or JSON file which describes in varying levels of detail
             what the API expects, potential response codes, and potential responses. These can be used by applications for contract testing. There 
-            are many tools to generate OpenAPI specifications for existing APIs, but here is an example of the way that it can be done in NestJS
+            are many tools to generate OpenAPI specifications for existing APIs, but here is an example of the way that it can be done in NestJS.
             </p>
 
 
@@ -445,7 +445,7 @@ bootstrap();
 </pre>
 
             <p>
-            With this approach, every time the application runs it generates an OpenAPI specification in JSON format with the most up-to-date representation of the application. Here is an example for the homes app
+            With this approach, every time the application runs it generates an OpenAPI specification in JSON format with the most up-to-date representation of the application. Here is an example for the homes app.
             </p>
 <pre class='prettyprint lang-typescript'>
 {
@@ -612,7 +612,7 @@ bootstrap();
             In order to utilize the OpenAPI specification to its full extent, there are services such as Prism, which can spin up HTTP servers based on 
             existing OpenAPI specifications. These servers can be as simple as serving static content that you define in your spec for each 
             response, or even generating dynamic content based on the specification provided. Prism provides a Docker container which allows for 
-            easily spinning up an instance of an HTTP server 
+            easily spinning up an instance of an HTTP server. 
             </p>
 
 <pre class='prettyprint lang-typescript'>
@@ -629,15 +629,15 @@ services:
 
             <p>
             In this example, <span class='inline-code'>"prism -d"</span> 
-            signifies prism should generate dynamic responses from the API. It runs on host 0.0.0.0,
+            signifies Prism should generate dynamic responses from the API. It runs on host 0.0.0.0,
             and the homesapi.json file is provided as the specification. Once running, tests can send real 
-            http requests to the homes service, and get valid responses back.
+            HTTP requests to the homes service, and get valid responses back.
             </p>
 
             <h1>Profiles Service</h1>
             <p>
             To show the contract testing in action, I have created another extremely basic and contrived service which makes 
-            an HTTP request to the homes service, called the profiles service. The methods are extremely simple as seen below
+            an HTTP request to the homes service, called the profiles service. The methods are extremely simple as seen below.
             </p>
 
 <pre class='prettyprint lang-typescript'>
@@ -718,15 +718,15 @@ export class ProfilesService {
 }
 </pre>
             <p>
-            basic HTTP calls to the homes service fetch data, and return it alongside some static data. 
+            Basic HTTP calls to the homes service fetch data, and return it alongside some static data. 
             </p>
 
             <h1>
-            Writing the contract tests for Profiles Service
+            Writing the Contract Tests for Profiles Service
             </h1>
             <p>
-                Writing the contract tests for the profiles service is quite simple. All that is required is to spin up a mock homes API via prism, and then 
-                swap the url for http requests to point to the locally hosted version of the service. Prism will handle the rest!
+                Writing the contract tests for the profiles service is quite simple. All that is required is to spin up a mock homes API via Prism, and then 
+                swap the URL for HTTP requests to point to the locally hosted version of the service. Prism will handle the rest!
             </p>
 <pre class='prettyprint lang-typescript'>
 describe(ProfilesService.name, () =&gt {
@@ -779,20 +779,20 @@ describe(ProfilesService.name, () =&gt {
 </pre>
 
             <p>
-            There are a couple of <span class='inline-code'>exec</span> calls here, which can be seen in the package.json here
+            There are a couple of <span class='inline-code'>exec</span> calls here, which can be seen in the package.json here.
 <pre class='prettyprint lang-typescript' style='overflow-x: auto; white-space: pre;'>
 "mock:up": "curl  https://raw.githubusercontent.com/Jack-Gitter/contract-testing/refs/heads/main/homes/openapi.json -o homesapi.json && docker compose --profile prism up",
 "mock:down": "docker compose --profile prism down"
 </pre>
-<span class='inline-code'>mock:up</span> fetches the OpenAPI spec from the homes service first, making sure that the spec is as up to date as possible. It then starts the prism
+<span class='inline-code'>mock:up</span> fetches the OpenAPI spec from the homes service first, making sure that the spec is as up to date as possible. It then starts the Prism
             mock server with that newly fetched file. 
             <span class='inline-code'>mock:down</span> simply tears down the mock server. With this approach,
-            No mocking of the http service within NestJS is required. The tests can contain real HTTP requests, ensuring compatibility 
+            no mocking of the HTTP service within NestJS is required. The tests can contain real HTTP requests, ensuring compatibility 
             with the homes service contract. Most importantly, it occurs without having to worry about having a real 
-            instance spun up, with its dependencies running</p>
+            instance spun up, with its dependencies running.</p>
 
             <p>
-            Here is the <a href="https://github.com/Jack-Gitter/contract-testing">repo</a> link
+            Here is the <a href="https://github.com/Jack-Gitter/contract-testing">repo</a> link.
             </p>
         </article>
     </main>
