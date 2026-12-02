@@ -361,47 +361,249 @@ export class AirplaneUnitOfWork {
                 </dl>
 			<h2>Kafka Setup</h2>
 			<p>For this project, we have a kafka instance running in a docker container, with a two topics, "airplane" and "seats", and a single partition per each. Within 
-			this project, we are subscribing to the kafka topic in a separate nestjs application specifically designed to consume and replicate events to our read database.
+			this project, we are subscribing to the kafka topics in a separate nestjs application specifically designed to consume and replicate events to our read database, called a projector.
 			</p>
 
-			<p>show kafka UI screenshot of kafka topics</p>
-			<p>show code snippet of subscribing to the kafka topic</p>
+
+            <div class="image-description-block">
+			<img src="./images/topics.png" style="width:100%">
+                <p>
+				Kafka UI showing the two topics for airplanes and seats
+                </p>
+            </div>
+
+            <div class="image-description-block">
+			<img src="./images/airplane_messages.png" style="width:100%">
+                <p>
+				Events in the kafka topic for airplanes
+                </p>
+            </div>
+
+            <div class="image-description-block">
+			<img src="./images/consumer.png" style="width:100%">
+                <p>
+				Visibility into consumers in the consumer group
+                </p>
+            </div>
+
+            <div class="image-description-block">
+			<img src="./images/consumer_details.png" style="width:100%">
+                <p>
+				Consumer metadata
+                </p>
+            </div>
+
+<pre class='prettyprint lang-typescript'> 
+@Injectable()
+export class CdcConsumer implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(CdcConsumer.name);
+  private readonly kafka: Kafka;
+  private readonly consumer: Consumer;
+  private readonly groupId = process.env.KAFKA_GROUP_ID ?? 'airline-read-model-projector';
+
+  constructor(private readonly projections: ProjectionService) {
+    this.kafka = new Kafka({
+      clientId: 'airline-projector',
+      brokers: (process.env.KAFKA_BROKERS ?? 'localhost:29092').split(','),
+      logLevel: logLevel.WARN,
+    });
+    this.consumer = this.kafka.consumer({ groupId: this.groupId });
+  }
+
+  async onModuleInit(): Promise&lt;void&gt; {
+    await this.ensureTopics();
+
+    await this.consumer.connect();
+    // fromBeginning only matters for a brand-new consumer group (first start / rebuild):
+    // it replays everything the broker retained, which rebuilds the read models from scratch.
+    await this.consumer.subscribe({ topics: CDC_TOPICS, fromBeginning: true });
+
+    await this.consumer.run({
+      eachMessage: async ({ topic, partition, message }) =&gt; {
+        if (!message.value) {
+          return; // Kafka tombstone (disabled in Debezium config, but be safe)
+        }
+        const event = JSON.parse(message.value.toString()) as DebeziumEvent;
+        this.logger.debug(`${topic}[${partition}]@${message.offset} op=${event.op}`);
+        await this.projections.project(event);
+      },
+    });
+
+    this.logger.log(`consuming ${CDC_TOPICS.join(', ')} as group "${this.groupId}"`);
+  }
+
+  async onModuleDestroy(): Promise&lt;void&gt; {
+    await this.consumer.disconnect();
+  }
+
+  /** Create the topics up front so the consumer never waits on broker auto-creation. Idempotent. */
+  private async ensureTopics(): Promise&lt;void&gt; {
+    const admin = this.kafka.admin();
+    await admin.connect();
+    try {
+      await admin.createTopics({
+        waitForLeaders: true,
+        topics: CDC_TOPICS.map((topic) =&gt; ({ topic, numPartitions: 1, replicationFactor: 1 })),
+      });
+    } finally {
+      await admin.disconnect();
+    }
+  }
+}
+</pre>
 
 			<h2>Debezium</h2>
 			<p>Debezium is the glue that holds together the CDC and Kafka. Debezium automatically connects to postgres and will output CDC events which have been written
-			to the WAL into our kafka topic, based on ... how does debezium know which kafka topic to put the message into? ... which origin table the change came from. This
-			debezium instance is also running on a docker container and is setup to subscribe to postgres with the aformentioned logical replication slot. Debezium will update
-			effectively the ... (cdc net change? or what?) into the kafka topic, so that consumers will have all the information required to do their own tasks. 
+			to the WAL into our kafka topic based on which table the cdc event came from. This
+			debezium instance is also running on a docker container and is setup to subscribe to postgres with the aformentioned logical replication slot. Debezium will publish the  
+			change event into the kafka topic, so that consumers will have all the information required to do their own tasks. 
 			</p>
 
 			<h2>Two Postgres Databases</h2>
-			<p>The main point of this experiment, reading the WAL, streaming to kafka, is so that we can have a consumer which reads our kafka topic and writes 
+			<p>The main point of this architecture is so that we can have a consumer which reads our kafka topic and writes 
 			to a separate postgres database, on an entirely different server. This postgres database instance will be specifically used for reading data. Not only will the server
-			be scalable independently of our write database, but the tables and models within the database will differ completely. This is because we are able to cater directly
-			to what our UI is going to need to display to users, aggregating data across different tables in the write database, utilizing different indexes which might slow down
-			updates or insertions on the write database, etc. This also increases fault tolerance. Read paths of the application will continue to operate if the write db goes down, 
-			and vice versa. It also allows for partitioning of data easily, as distributed writes and transactions are much more difficult than distributed reads
+			be scalable independently of our write database, but the tables and models within the database will differ completely. This gives us the ability to cater directly
+			to what our UI is going to need to display to users, aggregating data across different tables in the write database, or utilizing different indexes which might slow down
+			updates or insertions on the write database. This also increases fault tolerance. Read paths of the application will continue to operate if the write db goes down, 
+			and vice versa. It also allows for sharding of data more easily, as distributed writes and transactions are much more difficult than distributed reads, and we can choose to shard read data while keeping write data all in one place
 			</p>
 
 			<h2>Two APIs</h2>
 			<p>
-			To organize this project, there are two main APIs which should be noted. The first, is the API which handles direct HTTP requests from clients, 
-			both the command side and read side. The read side will consume from the postgres database and serve the read models which we have created via the debezium + kafka
-			replication process
-
-			The second API is for consuming the messages from kafka, transforming them, and writing them over to the read datbase. This is also known as a projector, which
-			is when an application is specifically meant to consume data and "project" it into a more consumer-friendly format
+			To organize this project, there are two main APIs which should be noted. The first is the API which handles direct HTTP requests from clients, 
+			both the command side and read side. The read side will consume from the read-only postgres database and serve the read models which we have created via the debezium + kafka replication process. The second API is for consuming the messages from kafka, transforming them, and writing them over to the read database. This style of application is known as a projector, as it "projects" data to a downstream system 
 			</p>
 
-			<p>show code snippet for transformer kafka record and upsert to read db</p>
-			<p>show screenshot of kafka UI message in a topic</p>
-			<p>show screenshot of the database after an update</p>
+<pre class='prettyprint lang-typescript'> 
+@Injectable()
+export class ProjectionService {
+  private readonly logger = new Logger(ProjectionService.name);
+
+  constructor(
+    @InjectDataSource(READ_DB) private readonly readDb: DataSource,
+    private readonly airplaneSummary: AirplaneSummaryProjector,
+    private readonly seatMap: SeatMapProjector,
+    private readonly bookingActivity: BookingActivityProjector,
+  ) {}
+
+  async project(event: DebeziumEvent): Promise&lt;void&gt; {
+    const table = event?.source?.table;
+    if (!table || !event.op) {
+      this.logger.warn(`ignoring non-change payload: ${JSON.stringify(event).slice(0, 200)}`);
+      return;
+    }
+
+    await this.readDb.transaction(async (manager) =&gt; {
+      switch (table) {
+        case 'airplanes':
+          await this.airplaneSummary.apply(manager, event as DebeziumEvent&lt;AirplaneRow&gt;);
+          break;
+        case 'seats':
+          await this.seatMap.apply(manager, event as DebeziumEvent&lt;SeatRow&gt;);
+          await this.bookingActivity.apply(manager, event as DebeziumEvent&lt;SeatRow&gt;);
+          break;
+        default:
+          this.logger.debug(`no projector for table ${table}`);
+      }
+    });
+  }
+}
+			</pre>
+
+<pre class='prettyprint lang-typescript'> 
+@Injectable()
+export class AirplaneSummaryProjector {
+  private readonly logger = new Logger(AirplaneSummaryProjector.name);
+
+  async apply(manager: EntityManager, event: DebeziumEvent&lt;AirplaneRow&gt;): Promise&lt;void&gt; {
+    if (event.op === 'd') {
+      const id = event.before!.id;
+      await manager.delete(BookingActivityEntity, { airplaneId: id });
+      await manager.delete(SeatMapEntity, { airplaneId: id });
+      await manager.delete(AirplaneSummaryEntity, { airplaneId: id });
+      this.logger.log(`airplane ${id} removed from read models`);
+      return;
+    }
+
+    const row = event.after!;
+
+    await manager.upsert(
+      AirplaneSummaryEntity,
+      {
+        airplaneId: row.id,
+        tailNumber: row.tail_number,
+        model: row.model,
+        status: row.status,
+        baseTicketPrice: row.base_ticket_price,
+        writeVersion: row.version,
+        projectedAt: new Date(),
+      },
+      { conflictPaths: ['airplaneId'] },
+    );
+
+    // Base price lives on the airplane; every seat's effective price depends on it.
+    await manager
+      .createQueryBuilder()
+      .update(SeatMapEntity)
+      .set({ price: () =&gt; `ROUND(:base * price_multiplier, 2)` })
+      .where('airplane_id = :airplaneId')
+      .setParameters({ base: row.base_ticket_price, airplaneId: row.id })
+      .execute();
+
+    await recalculateAirplaneSummary(manager, row.id);
+
+    this.logger.log(`[${event.op}] airplane ${row.tail_number} v${row.version} -&gt; airplane_summary`);
+  }
+  }
+			</pre>
+<pre class='prettyprint lang-typescript'> 
+@Injectable()
+export class BookingActivityProjector {
+  private readonly logger = new Logger(BookingActivityProjector.name);
+
+  async apply(manager: EntityManager, event: DebeziumEvent&lt;SeatRow&gt;): Promise&lt;void&gt; {
+    if (event.op !== 'u' &amp;&amp; event.op !== 'c') {
+      return; // snapshot reads and deletes are not activity
+    }
+
+    const before = event.before;
+    const after = event.after!;
+    const wasBooked = before?.status === 'BOOKED';
+    const isBooked = after.status === 'BOOKED';
+    if (wasBooked === isBooked) {
+      return; // no status transition (e.g. only the airplane changed, or an unrelated column)
+    }
+
+    const eventType = isBooked ? 'SEAT_BOOKED' : 'SEAT_RELEASED';
+    const passengerName = isBooked ? after.passenger_name : (before?.passenger_name ?? null);
+
+    await manager
+      .createQueryBuilder()
+      .insert()
+      .into(BookingActivityEntity)
+      .values({
+        sourceLsn: event.source.lsn ?? 0,
+        seatId: after.id,
+        airplaneId: after.airplane_id,
+        seatNumber: after.seat_number,
+        cabinClass: after.cabin_class,
+        eventType,
+        passengerName,
+        occurredAt: new Date(event.source.ts_ms),
+      })
+      .orIgnore() // ON CONFLICT DO NOTHING: a redelivered event is a no-op
+      .execute();
+
+    this.logger.log(`${eventType} seat ${after.seat_number} ${passengerName ?? ''} (lsn ${event.source.lsn})`);
+  }
+}
+</pre>
 
 			<h2>Why?</h2>
 			<p>Now with all this complexity, you might be asking why? Well, because I wanted to. But from a professinal standpoint, most of the time something like this 
 			wont be necessary. The benefits of CQRS can vastly different depending on how far you want to take it, anywhere from simple code organization to being able 
 			to scale each and every part of your application to your specific needs. In this case, the separate read model and read database allow for the read database
-			to be scaled completely separately from the write datbaase, in the event that our system has to serve an absurd amount of read requests per second, but not a 
+			to be scaled completely separately from the write database, in the event that our system has to serve an absurd amount of read requests per second, but not a 
 			lot of write requests. 
 			</p>
             
