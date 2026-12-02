@@ -55,10 +55,10 @@
 					<li>
 						<span class="desc">Docker</span>: Used in order to easily spin up the infrastructure dependencies.
 					</li>
-				<ul>
+				</ul>
 			<h2>Orders, Inventory, and Shipping Services</h2>
 			The overall goal of this project is to utilize a crash-resilient orchestration based saga 
-			to create a microservice system that is eventually consistent. Regardless of service crashes at any instant, 
+			to create a microservice system that is eventually consistent, regardless of service crashes at any instant, 
 			whether it be the orchestrator or worker nodes. The simulated environment for this 
 			is an oversimplified e-commerce system with three microservices: orders, inventory, and shipping. 
 			<h3>Orders Service</h3>
@@ -593,11 +593,11 @@ export class RabbitMQService {
 					The inbox is examined to see if this message has already been processed
 					and if so ignore it and ack to remove from RabbitMQ.
 					<h3>Before Compensating Actions Are Performed</h3>
-					If a crash occurs before compensating actions are performed, the orchestrator would, 
-					process the message from the queue, and roll back all compensating actions upon coming online.
+					If a crash occurs before compensating actions are performed, the orchestrator would 
+					process the message from the queue, and perform all compensating actions upon coming online.
 					<h3>During Compensating Actions</h3>
 					Due to the fact that all compensating actions are performed at once without persistence in between, 
-					it might like a large spot for potential issues. This is mitigated in two ways. 
+					it might seem like a large spot for potential issues. This is mitigated in two ways. 
 					Firstly, because downstream microservices are idempotent, if a compensation message is delivered twice
 					for an order with the same orderId, it can safely be ignored. Secondly,
 					a check is performed within the compensating action to determine if a compensating message was already written 
@@ -606,7 +606,7 @@ export class RabbitMQService {
 					coming back online, the message would be re-written to the outbox.
 					This is why the idempotent consumer pattern for all services is critical.
 					<h3>After Compensating Actions</h3>
-					If a crash occurs after compensating all the compensating actions are completed, then there is nothing to do.
+					If a crash occurs after all the compensating actions are completed, then there is nothing to do.
 					When coming back online, this saga would not be recreated in memory.
 
 					<h2>A Note About Handling Compensation Failures</h2>

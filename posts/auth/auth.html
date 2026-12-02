@@ -153,7 +153,7 @@ export async function auth_access_token(req: Request, res: Response) {
 }
 </pre>
 
-After receiving the access and refresh tokens, they can be set as cookies for the frontend to store. These should ALWAYS be HTTP only and same-site when possible, to avoid XSS attacks. The user is yet again redirected, this time back to the frontend. 
+After receiving the access and refresh tokens, they can be set as cookies for the frontend to store. These should ALWAYS be HTTP only and same-site when possible, to avoid XSS and CSRF attacks. The user is yet again redirected, this time back to the frontend. 
 <div class="image-description-block">
     <img class="google-access-token-button" src="./images/GoogleAccessToken/GoogleAccessTokenLoggedIn.png">
     <p>
@@ -322,6 +322,7 @@ with, and the user roles can be analyzed to see if the requester has access to t
                 authentication processes. By utilizing an IDP, applications do not have to worry about a lot of the overhead that comes with managing all aspects of users, and 
                 can instead only focus on small aspects specific to the application itself.
 
+                <h3>Stytch</h3>
                 Stytch is one of many available IDPs, and I will be using it as an example to demonstrate the capabilities that come OOTB with many providers. In the same project, 
                 I have created a Stytch authentication flow which allows users to log in or sign up with their email. After doing so, Stytch will send a one time 
                 link to their email to access

@@ -359,7 +359,7 @@ export class AirplaneUnitOfWork {
 			if there are 6 partitions of a topic, and 3 consumers, Kafka will automatically allocate each consumer 2 partitions.</dd>
                 </dl>
 			<h2>Kafka Setup</h2>
-			<p>For this project, we have a Kafka instance running in a Docker container, with two topics, "airplane" and "seats", and a single partition per each. Within 
+			<p>For this project, we have a Kafka instance running in a Docker container, with two topics, "airline.public.airplanes" and "airline.public.seats", and a single partition per each. Within 
 			this project, we are subscribing to the Kafka topics in a separate NestJS application specifically designed to consume and replicate events to our read database, called a projector.
 			</p>
 
@@ -605,7 +605,10 @@ export class BookingActivityProjector {
 			to be scaled completely separately from the write database, in the event that our system has to serve an absurd amount of read requests per second, but not a 
 			lot of write requests. 
 			</p>
-            
+            <p>
+            <a href="https://github.com/Jack-Gitter/CQRS">Link to the GitHub repository</a>
+            </p>
+        </article>
     </main>
     <footer>
         <span class="date">SWE @ Sentinel Group</span>

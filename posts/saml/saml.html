@@ -580,7 +580,7 @@ const createTemplateCallback = (idp: any, sp: any, user: any, template: string) 
 					will sign both the message and the assertion automatically. Once again, a mock SAML request is utilized. One more difference in this example is 
 					the inclusion of a mock user, something that could represent a database entity stored at the IDP. We supply all of the same parameters, with the addition 
 					of one new one: a function which takes in our template, and should return the final SAML response. 
-					We then are able to the callback function in order to replace the placeholders within the template with 
+					We then are able to use the callback function in order to replace the placeholders within the template with 
 					information coming from the metadata, user object, and other sources. After logging in via the "custom sso" button in the UI, 
 					more data is visible at the service provider.
 
@@ -602,7 +602,7 @@ const createTemplateCallback = (idp: any, sp: any, user: any, template: string) 
             <div class="image-description-block">
 				<img src="./images/details.png"/>
                 <p>
-				Other details, not audience tag
+				Other details, note audience tag
                 </p>
             </div>
 				<h4>SP Initiated SSO Example</h4>

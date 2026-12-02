@@ -143,7 +143,7 @@
                 primary key for each specific <span class='inline-code'>Order</span> Entity to the message it sends to the 
                 <span class='inline-service'>Inventory</span> service. With this identifier, the <span class='inline-service'>Inventory</span> service 
                 is able to detect duplicated messages. It receives the message, begins a transaction, 
-                reserves inventory, writes the incoming message to the outbox, and a response message to the 
+                reserves inventory, writes the incoming message to the inbox, and a response message to the 
                 <span class='inline-code'>InventoryReservation</span> outbox table, to later be sent to the Order service to continue on with the saga.
 
                 <div class='sidenote'>
