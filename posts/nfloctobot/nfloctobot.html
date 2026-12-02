@@ -17,9 +17,9 @@
             <a href="https://jack-gitter.github.io" class="top-right-button">🏠</a>
             <h1>Twitter Bot for NFL Octopi</h1>
             <p class="date">October 10, 2025</p>
-            <h2>Twitter Bot</h2>
+            <h2>What Is an Octopus?</h2>
             <p>
-            An Octopus in the NFL is when one player gets both the touchdown, and the two point conversion. This term was coined by Mitch Goldich. 
+            An octopus in the NFL is when one player gets both the touchdown, and the two point conversion. This term was coined by Mitch Goldich. 
             Please check out his <a href="https://www.mitchgoldich.com/octopus/">blog</a>, as without him this would not have been created.
             </p>
             
@@ -64,7 +64,7 @@ await twitterClient.post(`${twitterBaseUrl}/tweets`, body)
             
             In order to get data on octopi, I'm using ESPN's hidden API, which ironically is 
             <a href="https://gist.github.com/akeaswaran/b48b02f1c94f873c6655e7129910fc3b">documented</a> better than many other APIs I've worked with.
-            I'm performing HTTP short polling every minute in order to get up to date data, but also not overload ESPN's servers. The business logic is as follows
+            I'm performing HTTP short polling every minute in order to get up to date data, but also not overload ESPN's servers. The business logic is as follows:
 
             <ol>
                 <li>
@@ -77,7 +77,7 @@ await twitterClient.post(`${twitterBaseUrl}/tweets`, body)
                     Filter out scoring plays which are not two point conversions
                 </li>
                 <li>
-                    Filter out scoring plays where the pat scorer, or intended pat scorer, was not the same as the touchdown scorer
+                    Filter out scoring plays where the PAT scorer, or intended PAT scorer, was not the same as the touchdown scorer
                 </li>
                 <li>
                     Gather specifics about the player and play information
@@ -94,7 +94,7 @@ await twitterClient.post(`${twitterBaseUrl}/tweets`, body)
 
             <h3>Data Modeling</h3>
             In my efforts to process ESPN data efficiently, I created my own notion of models for things such as games, scoring plays, athletes, and many other things.
-            My data models are below
+            My data models are below.
 
 
 
@@ -270,7 +270,7 @@ In particular, I feel that some of the logic is overcomplicated, and posting to 
 externally defined and parameterized with a scoring play. 
 
 
-<h3>Anti-Corrpution Layer</h3>
+<h3>Anti-Corruption Layer</h3>
 In order to populate my data models, I have an anti-corruption layer which helps to query the ESPN API and create said models.
 
 <pre class='prettyprint lang-typescript'>export const getScoringPlayInformation = async (gameId: number, scoringPlayIds: number[]) => {
@@ -341,11 +341,11 @@ export const getGameInformation = async (gameId: number) =&gt {
 }</pre>
 
     Again, the code is not perfect. There should be enums for readability, cleaner logic, and improvements around error handling. Additionally all of the methods could be
-    encopassed within a class, instead of mixing OOP paradigms with functional.
+    encompassed within a class, instead of mixing OOP paradigms with functional.
 
             <h2>Postgres Database</h2>
             <p>
-            For persistence, I'm using Postgres and Typeorm. It was easy enough to create a couple of entities that would keep track of all of the necessary information. 
+            For persistence, I'm using Postgres and TypeORM. It was easy enough to create a couple of entities that would keep track of all of the necessary information. 
             Since I'm paying to host the database myself, I've kept the models quite slim, relying only on ESPN internal identifiers to uniquely identify plays, players, 
             and other things. 
 
@@ -412,7 +412,7 @@ export class PlayerOctopusCount {
 
             <p>
                 The entire project is containerized, running in Docker for ease of deployment and system independence. Both a local Postgres and application instance can be spun
-                up with the docker compose file.
+                up with the Docker Compose file.
 
 <pre class='prettyprint lang-typescript'>
 services:
@@ -462,11 +462,11 @@ Additionally, the image is built and deployed to Docker Hub, to make the deploym
 
             <a href="https://render.com/">Render</a> offers a hosted Postgres solution, which is extremely easy to get up and running. 
             Additionally, the bot is deployed via a Render background worker, by simply pointing to the container repository living on Docker Hub. 
-            last piece of the puzzle is to fill out the necessary environment variables to connect to the database, access Twitter, and set up the application.
+            The last piece of the puzzle is to fill out the necessary environment variables to connect to the database, access Twitter, and set up the application.
             The total cost of deployment will most likely not exceed $15 dollars a month.
 
-            <h3>Github Action</h3>
-            In order to build and push the docker image automatically, I have set up a simple github action that performs this on merges to the main branch
+            <h3>GitHub Action</h3>
+            In order to build and push the Docker image automatically, I have set up a simple GitHub Action that performs this on merges to the main branch.
 
 
 <pre class='prettyprint lang-typescript'>
@@ -499,14 +499,14 @@ jobs:
           tags: jackandrewgitter/nfl_octobot:latest
 </pre>
 
-This as well requires additional secrets, particularly the docker hub username and password to allow the CLI to push the image on my behalf.
+This as well requires additional secrets, particularly the Docker Hub username and password to allow the CLI to push the image on my behalf.
 
 <br>
 
             <h2>Donations</h2>
                 
-            Donations are all performed via <a href="https://buymeacoffee.com/jackgitter">buy me a cofee</a>. In order to keep track of all donations, I've created 
-            another entity
+            Donations are all performed via <a href="https://buymeacoffee.com/jackgitter">Buy Me a Coffee</a>. In order to keep track of all donations, I've created 
+            another entity.
 
 <pre class='prettyprint lang-typescript'>
 @Entity('donations')
@@ -544,7 +544,7 @@ export class Donation {
 }
 </pre>
 
-        When a donation occurs, a webhook from buy me a cofee calls an endpoint in my application which creates a corresponding donation record in the database.
+        When a donation occurs, a webhook from Buy Me a Coffee calls an endpoint in my application which creates a corresponding donation record in the database.
 
 
 
@@ -584,10 +584,10 @@ export class Donation {
     })
 </pre>
 
-In order to verify that the request is sent by the intended source, buy me a coffee attaches a signed HTTP header in the request. The <span class="inline-code">isSignatureValid</span>
-method utilizes a secret value provided by buy me a coffee and set as an environment variable which verifies the signature against the request body. If all is aligned, then 
+In order to verify that the request is sent by the intended source, Buy Me a Coffee attaches a signed HTTP header in the request. The <span class="inline-code">isSignatureValid</span>
+method utilizes a secret value provided by Buy Me a Coffee and set as an environment variable which verifies the signature against the request body. If all is aligned, then 
 the donation amount gets normalized to USD, and the record gets saved to the database. Every last day of the month, a cron job runs which aggregates donation data and 
-posts to Twitter
+posts to Twitter.
 
 
 <pre class='prettyprint lang-typescript'>

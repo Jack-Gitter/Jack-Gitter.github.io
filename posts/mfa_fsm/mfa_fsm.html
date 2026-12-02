@@ -16,36 +16,36 @@
     <main>
         <article>
             <a href="https://jack-gitter.github.io" class="top-right-button">🏠</a>
-			<h2>State Machine for a MFA Flow</h2>
+			<h2>State Machine for an MFA Flow</h2>
 
             <p>
-			In this article, I'll document the journey that I went on as I discovered how to implement a MFA login flow utilizing a finite state machine.
+			In this article, I'll document the journey that I went on as I discovered how to implement an MFA login flow utilizing a finite state machine.
 			Since finite state machines are often used to keep track of long running business processes, they often must be backed by persistence in the event that the
 			orchestration application crashes. Due to this requirement, I thought it would be a good idea to combine my recent professional experience 
-			in designing a MFA flow with the new challenge of utilizing a state machine to keep track of different scenarios and states the user can be in.
+			in designing an MFA flow with the new challenge of utilizing a state machine to keep track of different scenarios and states the user can be in.
             </p>
 
 			<p>I will not be covering state machine basics or theory in this article.
-			This article will assume basic familiarity with how FSMs work on both a theoretical level and a practical level</p>
+			This article will assume basic familiarity with how FSMs work on both a theoretical level and a practical level.</p>
 
 			<h2>Persistence Requirements</h2>
 
 			<p>In my journey to understand how state machines are used for robust and production ready software, I stumbled upon an
 			<a href="https://developers.redhat.com/articles/2021/11/23/how-design-state-machines-microservices">article</a>
-			written by Red Hat which describes how to utilize state machines in a microservice architecture. After reading through this, I noticed one particularly interesting piece of advice which revolved around the persistence of state machines</p>
+			written by Red Hat which describes how to utilize state machines in a microservice architecture. After reading through this, I noticed one particularly interesting piece of advice which revolved around the persistence of state machines.</p>
 
 
 			<blockquote><i>A resource's state should generally be stored with that resource's metadata—in an SQL database or key-value store, for example. All changes to the resource, including the state change, should be made to in-memory objects and committed in a single transaction at the end of the operation to avoid races.</i>
 			</blockquote>
 
 			<p>
-			As Red Hat advises, the work done by a state machine during a state, along with the new machine state which results after the work has been completed must be written atomically to the database. As you can imagine, this is critical to avoid inconsistencies with the work that has been done and the machine state that has been persisted to the database. For example, if we do work in state "A" and commit that work in one transaction, and then transition to state "B" and commit state "B" to our database in a different transaction, we could potentially crash between these two transactions. Upon recovery, the machine would continue along in state A, despite having already completed it. In many cases this is not a big deal if the work done in each state is idempotent and uses the inbox pattern to ensure at least once consumption of messages, however it does leave the door open for potential bugs and brutal edge cases to appear. By transactionally completing work and transitioning the state machine state, such inconsistencies are impossible.
+			As Red Hat advises, the work done by a state machine during a state, along with the new machine state which results after the work has been completed must be written atomically to the database. As you can imagine, this is critical to avoid inconsistencies with the work that has been done and the machine state that has been persisted to the database. For example, if we do work in state "A" and commit that work in one transaction, and then transition to state "B" and commit state "B" to our database in a different transaction, we could potentially crash between these two transactions. Upon recovery, the machine would continue along in state A, despite having already completed it. In many cases this is not a big deal if the work done in each state is idempotent and uses the inbox pattern to ensure no message is processed more than once, however it does leave the door open for potential bugs and brutal edge cases to appear. By transactionally completing work and transitioning the state machine state, such inconsistencies are impossible.
 			</p>
 
             <h2>NestJS, XState, Stytch</h2>
 
 			<p>
-			For my implementation I will be using NestJS HTTP framework for the core code. For my state machine modeling, I will be using <a href="https://xstate.js.org/">XState</a>, which I've found to be the most comprehensive state machine library for Typescript. For MFA, I will be using Stytch as my IDP of choice, as it is free and has all of the capabilities required for a basic MFA implementation
+			For my implementation I will be using NestJS HTTP framework for the core code. For my state machine modeling, I will be using <a href="https://xstate.js.org/">XState</a>, which I've found to be the most comprehensive state machine library for TypeScript. For MFA, I will be using Stytch as my IDP of choice, as it is free and has all of the capabilities required for a basic MFA implementation.
 			</p>
 
             <h2>Attempt #1</h2>
@@ -91,7 +91,7 @@ public processMagicLinkActor = async (
     );
   };
 </pre>
-			Whereas the HTTP handler which handles the incoming request actually is much slimmer
+			Whereas the HTTP handler which handles the incoming request actually is much slimmer.
 
 <pre class='prettyprint lang-typescript'>
 public async handleMagicLink({
@@ -111,7 +111,7 @@ public async handleMagicLink({
   }
 </pre>
 
-The hanlder parses the request, generates the event, and fires it to the machine. The <span class='inline-code'>onEntry()</span> function
+The handler parses the request, generates the event, and fires it to the machine. The <span class='inline-code'>onEntry()</span> function
 			kicks off the actor, and the work is done!
 			</p>
 
@@ -128,7 +128,7 @@ The hanlder parses the request, generates the event, and fires it to the machine
 			to detect when the state machine transitions, and persist the snapshot to the DB that way in the 
 			<a href="https://github.com/statelyai/xstate/blob/main/examples/mongodb-persisted-state/main.ts">documentation</a>. 
 			<span class='inline-code'>actor.subscribe()</span> is another lifecycle hook which fires when the machine transitions from one state to another, 
-			and provides the callback function with the previous and next state, along with other machinecontext. 
+			and provides the callback function with the previous and next state, along with other machine context. 
 			This technique separates the "work" transaction from the state persistence transaction, although if each step is idempotent, then
 			it is not too much of a concern except in some niche edge cases.
 			</p>
@@ -139,7 +139,7 @@ The hanlder parses the request, generates the event, and fires it to the machine
 
 			<ul>
 				<li>
-					Inconsistencies between the in-memory state and the database state. Consider the scenario where we transition from state A to B, successfully commit the work done in state A to the database, but fail to persist the new state machine state B to the database. Should we "rollback" the work, transition to an error state? 
+					Inconsistencies between the in-memory state and the database state. Consider the scenario where we transition from state A to B, successfully commit the work done in state A to the database, but fail to persist the new state machine state B to the database. Should we "roll back" the work, transition to an error state? 
 				</li>
 				<li>
 					Data races when multiple transitions fire off one after another, and the second transition state is persisted before the first. Think 
@@ -159,7 +159,7 @@ The hanlder parses the request, generates the event, and fires it to the machine
 
 			<p>In my journey towards understanding how to properly implement a state machine without potential data races or inconsistencies, I decided to go to one of the
 			most authoritative sources on the subject (for XState anyway), the XState Discord. <a href="https://discord.com/channels/795785288994652170/1519822571355508806">There</a>
-			I gained great insight into not only XState, but how typically state machines are modeled in a backend architecture, and what was inherently wrong with my approach
+			I gained great insight into not only XState, but how typically state machines are modeled in a backend architecture, and what was inherently wrong with my approach.
 			</p>
 
 			<p>
@@ -172,8 +172,8 @@ The hanlder parses the request, generates the event, and fires it to the machine
 					specific state, without actually transitioning the machine itself. Think of these more as a guard or computational functions which don't have any side effects.
 				</li>
 				<li>
-					Avoiding inconsistencies between an in-memory version of a state machine and a persisted version is simple: don't have an in memory version at all times.
-					Rather re-hydrate the machine on each incoming HTTP request to ensure consistency with the database
+					Avoiding inconsistencies between an in-memory version of a state machine and a persisted version is simple: don't have an in-memory version at all times.
+					Rather rehydrate the machine on each incoming HTTP request to ensure consistency with the database.
 				</li>
 			</ul>
 
@@ -184,28 +184,28 @@ The hanlder parses the request, generates the event, and fires it to the machine
 
 			<ul>
 				<li>
-					When an HTTP request comes in, either kick off an initial state machine if one is not present, or rehydrate the respective machine from the database
+					When an HTTP request comes in, either kick off an initial state machine if one is not present, or rehydrate the respective machine from the database.
 				</li>
 				<li>
 					Utilize the machine and pure state functions to check whether or not the current action to be performed by the HTTP handler is valid. For example,
 					if we are in an HTTP handler which sends an OTP SMS, but the state machine is still in a state which expects the user to click a magic link,
 					then we know we should simply reject the request with a 409 conflict. In XState, we can achieve this with the <span class='inline-code'>machine.can()</span> method, which determines whether or not
-					a transition is valid based on the current machine state and the given action and input
+					a transition is valid based on the current machine state and the given action and input.
 				</li>
 				<li>
 					After determining the transition is valid, perform any work to be done within the HTTP handler itself, but perform no external side effects. Only in-memory 
-					modifications should be done at this point to any entities, utilizing a read-modify-save technique with a pessimistic locking mechanism to avoid data races
+					modifications should be done at this point to any entities, utilizing a read-modify-save technique with a pessimistic locking mechanism to avoid data races.
 				</li>
 				<li>
 					After all the in-memory work is completed, utilize the <span class='inline-code'>machine.transition()</span> pure function to determine the next state of the machine. Write this to the in-memory
 					state machine entity, and then save all entities along with the state machine entity to the database in a singular transaction. If the transaction fails, 
-					than the state machine state and work done are rolled back together, and if not then they are completed atomically. 
+					then the state machine state and work done are rolled back together, and if not then they are completed atomically. 
 				</li>
 			</ul>
 
 				<p>
 
-				Below is an example of an HTTP handler which handles the submission of an OTP SMS MFA code from a user. The flow described above can be seen verbatim in its implementation
+				Below is an example of an HTTP handler which handles the submission of an OTP SMS MFA code from a user. The flow described above can be seen verbatim in its implementation.
 
 				</p>
 				<pre class='prettyprint typescript'>
@@ -258,11 +258,11 @@ public async submitOtp(sessionId: string, code: string): Promise<void> {
 
 
 				<p>
-				One interesting thing to note is that many other languages have state machine implementations which operate a bit differently, making them much more condusive to the 
+				One interesting thing to note is that many other languages have state machine implementations which operate a bit differently, making them much more conducive to the 
 				workflow I have described. XState state machines exist as their own "entity", separate from the business domain. Libraries such as Golang's <a href="https://github.com/filanov/stateswitch">stateswitch</a> or C#'s <a href="https://github.com/dotnet-state-machine/stateless">stateless</a> utilize a domain object or existing entity as the machine. They define a set of functions on the entity to determine the current state, meaning that inherently adjustments to the domain object and adjustments to the state are intrinsically tied together. You cannot update the domain entity, for the most part, without updating the machine state. This takes away one of the major concerns that XState introduces, however easy it is to get around as I have shown above.
 				</p>
             <p>
-            <a href="https://github.com/yourusername/repository">Link to the GitHub repository</a>
+            <a href="https://github.com/Jack-Gitter/MFA_FSM">Link to the GitHub repository</a>
             </p>
         </article>
     </main>

@@ -23,7 +23,7 @@
                 <p>
                 Authentication and authorization are two critical parts of any software which has the notion of a "user". Authentication allows a user to prove 
                 that they are who they say they are, and authorization gives an entity access to protected resources. 
-                The combination of these two principals allows for complex and robust user management, and has resulted in a 
+                The combination of these two principles allows for complex and robust user management, and has resulted in a 
                 plethora of protocols, frameworks, and jargon to go along with it. I have 
                 created a small application which demonstrates core auth principles, and will be referencing it throughout the article.
                 </p>
@@ -65,16 +65,16 @@
                 In general, the OAuth flow is initiated when an application needs access to a user's resources stored by a third party. The client application redirects the user to the authorization server's sign-in page, where the user enters their credentials. During the sign-in process, the user is asked to accept a list of scopes that the client application has defined. After the user successfully logs in and accepts these scopes, they are redirected back to the client application. 
 
             <h3>Provided Access Tokens</h3>
-                A provided access token is an access token which is allocated to an application from a third party authorization server such as Google or Okta. Provided access tokens are useful for reaching out to third party resource servers to fetch user data from an application, on the users behalf. The following is a concrete example of an OAuth flow implemented with a simple express server and Google's auth server.
+                A provided access token is an access token which is allocated to an application from a third party authorization server such as Google or Okta. Provided access tokens are useful for reaching out to third party resource servers to fetch user data from an application, on the user's behalf. The following is a concrete example of an OAuth flow implemented with a simple Express server and Google's auth server.
 
             <div class="image-description-block">
                 <img class="google-access-token-button" src="./images/GoogleAccessToken/GoogleAccessTokenButton.png">
                 <p>
-                The action is kicked off when the user clicks on the "Get Access Token" button
+                The action is kicked off when the user clicks on the "Get Access Token" button.
                 </p>
             </div>
 
-                It sends a request to an endpoint hosted via express, 
+                It sends a request to an endpoint hosted via Express, 
                 which executes the following code. 
 
 
@@ -99,12 +99,12 @@ export function redirect_to_google_acess_token_auth(req:Request, res:Response) {
     res.redirect(url)
 }</pre>
 
-Firstly, the code initializes the Google OAuth2 client library for node. The client library is provided a clientId and secret, which can be found in the Google dashboard after creating a project. Additionally supplied to the OAuth2 client is a redirect URI. This is the endpoint that Google will redirect to after the end user finishes the authentication process. Also defined are scopes that our application is requesting access to. Finally, the OAuth2 library is used to generate the url to the auth server login form, and express redirects the browser there. 
+Firstly, the code initializes the Google OAuth2 client library for Node. The client library is provided a clientId and secret, which can be found in the Google dashboard after creating a project. Additionally supplied to the OAuth2 client is a redirect URI. This is the endpoint that Google will redirect to after the end user finishes the authentication process. Also defined are scopes that our application is requesting access to. Finally, the OAuth2 library is used to generate the URL to the auth server login form, and Express redirects the browser there. 
 
             <div class="image-description-block">
                 <img class="google-login-screen" src="./images/GoogleAccessToken/GoogleAccessTokenSignIn.png">
                 <p>
-                    Firstly, the user is greeted with a normal google login screen
+                    Firstly, the user is greeted with a normal Google login screen.
                 </p>
             </div>
 
@@ -112,14 +112,14 @@ Firstly, the code initializes the Google OAuth2 client library for node. The cli
             <div class="image-description-block">
                 <img class="google-scopes" src="./images/GoogleAccessToken/GoogleAccessTokenGeneralClaims.png">
                 <p>
-                After entering their credentials, they are asked to accept the scopes that were defined and provided to the OAuth library when generating the redirect URL
+                After entering their credentials, they are asked to accept the scopes that were defined and provided to the OAuth library when generating the redirect URL.
                 </p>
             </div>
 
             <div class="image-description-block">
                 <img class="google-scopes-detailed" src="./images/GoogleAccessToken/GoogleAccessTokenClaims.png">
                 <p>
-                    Clicking on the "5 Services" link reveals the specific scopes that the application is requesting access to
+                    Clicking on the "5 Services" link reveals the specific scopes that the application is requesting access to.
                 </p>
             </div>
 
@@ -153,7 +153,7 @@ export async function auth_access_token(req: Request, res: Response) {
 }
 </pre>
 
-After receiving the access and refresh tokens, they can be set as cookies for the frontend to store. These should ALWAYS be HTTP only and same-site when possible, to avoid XSS attacks. The user is yet again redirected, this time back to the frontend. 
+After receiving the access and refresh tokens, they can be set as cookies for the frontend to store. These should ALWAYS be HTTP only and same-site when possible, to avoid XSS and CSRF attacks. The user is yet again redirected, this time back to the frontend. 
 <div class="image-description-block">
     <img class="google-access-token-button" src="./images/GoogleAccessToken/GoogleAccessTokenLoggedIn.png">
     <p>
@@ -165,7 +165,7 @@ The flow demonstrated is defined as the "Authorization Code Flow", and is the mo
 is actually in the repository, as the real code implements a local access token pattern. 
 
                 <h3>Local Access Tokens</h3>
-                    Often times, the resource server which the frontend application will be requesting data from is actually in-house. 
+                    Oftentimes, the resource server which the frontend application will be requesting data from is actually in-house. 
                     Additionally, it is extremely common for applications to have a local notion of a user, with specific roles and permissions which do not make sense 
                     outside of that application's context. The implementation of this often manifests in the form of permissions and roles stored in a database, associated with 
                     some sort of user object. When this is the case, this information is required to figure out if the client requesting data from the resource server is permitted 
@@ -187,7 +187,7 @@ is actually in the repository, as the real code implements a local access token 
                 Google access token inside a custom JWT, containing additional application specific information such as user roles. Before looking at the JWT creation, 
                 it is important to understand the specifics about what information is going to be encapsulated within it, and how it might be stored in a database.
 
-                In order to keep track of user roles, this application has a very simple model. There are two entities, the User entity and the Role entity
+                In order to keep track of user roles, this application has a very simple model. There are two entities, the User entity and the Role entity.
 
 
 <pre class='prettyprint lang-typescript'>@Entity()
@@ -213,7 +213,7 @@ export class Role {
     type: ROLE_TYPE
 }</pre>
 
-The user only has a simple email field. The roles have a primary key, along with a type. Typeorm generates a join table automatically when using the ManyToMany decorator.
+The user only has a simple email field. The roles have a primary key, along with a type. TypeORM generates a join table automatically when using the ManyToMany decorator.
 In the database, there exists both an admin and a manager role, with a singular user who contains both roles.
 For simplicity, there is only one user in the database. 
 
@@ -223,7 +223,7 @@ For simplicity, there is only one user in the database.
     <img class="db-user-roles" src="./images/db/dbuserroles.png">
 </div>
 
-Users are created whenever someone signs in with Google via the following code
+Users are created whenever someone signs in with Google via the following code.
 
 <pre class='prettyprint lang-typescript'>
 export async function auth_access_token(req: Request, res: Response) {
@@ -253,7 +253,7 @@ export async function auth_access_token(req: Request, res: Response) {
 </pre>
 
 Here, the Google access token is used to fetch the user's info from Google's resource server, which contains the user email. Then, the user is queried for in the local database via said email. If the user does exist, the auth flow continues as normal. If not, then a user is inserted into the database with the given email. 
-    This is all done via Typeorm's repository API.
+    This is all done via TypeORM's repository API.
 
   
 <pre class='prettyprint lang-typescript'>
@@ -282,23 +282,23 @@ Here, the Google access token is used to fetch the user's info from Google's res
 
 In this code, the user roles are fetched after retrieving the user from the database, or creating the user. In the case where the user is newly created or has no roles assigned, 
 the roles would be empty array. 
-In this example, the user has both the admin and manager roles assigned. These are fetched these from the database, 
+In this example, the user has both the admin and manager roles assigned. These are fetched from the database, 
 and then inserted into the "roles" field of our JWT. Additionally, a couple of other things are added to the JWT payload. All of the information retrieved
 from the userinfo query to Google, and some metadata of the token issuer. 
 The JWT is then created and signed with an internal private key, and afterwards is added to the set-cookie response header. The user is then redirected back to the frontend. 
-On subsequent reqeusts to the resource server, 
+On subsequent requests to the resource server, 
 the browser automatically sends the JWT. The signature can be verified with the application's secret key to ensure it has not been tampered
 with, and the user roles can be analyzed to see if the requester has access to the resource.
 
 <div class="sidenote">
     It is best practice to set cookies as secure, HTTP only, and sameSite when possible. This application is implemented to only get a feel for the auth flows, not as a 
-    security best practice information 
+    security best practice information. 
 </div>
 
             <div class="image-description-block">
                 <img class="jwt-cookie" src="./images/jwt/JWTCookie.png">
                 <p>
-                This is what the cookie looks like after it is set in the browser
+                This is what the cookie looks like after it is set in the browser.
                 </p>
             </div>
 
@@ -322,12 +322,12 @@ with, and the user roles can be analyzed to see if the requester has access to t
                 authentication processes. By utilizing an IDP, applications do not have to worry about a lot of the overhead that comes with managing all aspects of users, and 
                 can instead only focus on small aspects specific to the application itself.
 
-                <h3></h3>
+                <h3>Stytch</h3>
                 Stytch is one of many available IDPs, and I will be using it as an example to demonstrate the capabilities that come OOTB with many providers. In the same project, 
                 I have created a Stytch authentication flow which allows users to log in or sign up with their email. After doing so, Stytch will send a one time 
                 link to their email to access
-                the application. In order to achieve this, the first step is to utilize the OOTB Stytch UI components that come included with the javascript library. To register
-                the UI component, the code looks like so 
+                the application. In order to achieve this, the first step is to utilize the OOTB Stytch UI components that come included with the JavaScript library. To register
+                the UI component, the code looks like so: 
 
 <pre class='prettyprint lang-typescript'>
 import { StytchUIClient } from "https://www.unpkg.com/@stytch/vanilla-js@2.0/dist/index.esm.js";
@@ -370,31 +370,31 @@ stytch.mountLogin({
   callbacks,
 });
 </pre>
- To use this component, all that is required is importing the script into the index.html file, and including a component with an "id"=stytch-sdk. Important to note is the REDIRECT_URL, which is where the user is redirected to after clicking the link they receive in the email. In reality, there should be to auth endpoints in the auth server, one specifically for
+ To use this component, all that is required is importing the script into the index.html file, and including a component with an "id"=stytch-sdk. Important to note is the REDIRECT_URL, which is where the user is redirected to after clicking the link they receive in the email. In reality, there should be two auth endpoints in the auth server, one specifically for
  logging in, and another for signing up. 
 
 <div class="image-description-block">
      <img class="stytch-component" src="./images/stytch/stytchuicomponent.png">
      <p>
-     This is what the OOTB rendered Stytch component looks like
+     This is what the OOTB rendered Stytch component looks like.
      </p>
  </div>
 
 
 <div class="image-description-block">
  <img class="stytch-email-redirect-ui" src="./images/stytch/stytchemailredirect.png">
-    After entering an email, Stytch offers to automatically bring the user to their email provider, so that they can easily access the log in link
+    After entering an email, Stytch offers to automatically bring the user to their email provider, so that they can easily access the log in link.
 </div>
 
 
 <div class="image-description-block">
  <img class="stytch-email-redirect" src="./images/stytch/stytchemail.png">
  <p>
- Finally, the user receives the email, which redirects the browser to our specified redirect URL
+ Finally, the user receives the email, which redirects the browser to our specified redirect URL.
  </p>
 </div>
 
- The code which handles the redirect is locacted in our backend application, and looks like so
+ The code which handles the redirect is located in our backend application, and looks like so:
 
 <pre class='prettyprint lang-typescript'>
 export async function stytchAuth(req: Request, res: Response) {
@@ -446,19 +446,19 @@ export async function stytchAuth(req: Request, res: Response) {
 To start, the endpoint expects a token which can be authenticated via the Stytch library's authenticate method. This is exchanged for an object which contains metadata about the 
 user, along with session tokens provided by Stytch. These tokens act as access tokens to the Stytch resource server, 
 and can be used to retrieve all sorts of user information. After authenticating the JWT, the code proceeds as normal, either creating or looking up the user in the local database, 
-and wrapping the roles and other user metadata in the JWT. It is signed the same, and set in the same cookie as seen previously. After this, the user is once again redirected to the frontend application. The stytch access tokens and refresh tokens should not be stored in the JWT, unless the JWT is sameSite strict and HTTP only.
+and wrapping the roles and other user metadata in the JWT. It is signed the same, and set in the same cookie as seen previously. After this, the user is once again redirected to the frontend application. The Stytch access tokens and refresh tokens should not be stored in the JWT, unless the JWT is sameSite strict and HTTP only.
 
             <h3>OIDC</h3>
 
                 OIDC is an authentication layer that is built on top of the OAuth 2.0 Authorization framework. Rather than receiving an access token, after completing the OIDC flow
-                applications receive an ID Token, which often times is in the form of a JWT. This JWT has user information, and indicates that the user has successfully logged in 
-                and proven their identity. There are a couple of different way to obtain an ID Token from an auth server, but in in this application I have integrated with 
-                Google's auth server in order to retrieve an ID Token directly after the user authenticates. In order to start, first the google
+                applications receive an ID Token, which oftentimes is in the form of a JWT. This JWT has user information, and indicates that the user has successfully logged in 
+                and proven their identity. There are a couple of different way to obtain an ID Token from an auth server, but in this application I have integrated with 
+                Google's auth server in order to retrieve an ID Token directly after the user authenticates. In order to start, first the Google
                 UI component is registered for users to log in with. The component looks like so. You can see that after the user authenticates, they will be redirected to
-                our login endpoint in the backend
+                our login endpoint in the backend.
 
-                <div class="sidenote">Typically, an ID token is not meant to be sent to a resource server. They are only meant to be used by the client to verify the 
-                authentication status of the user</div>
+                <div class="sidenote">Typically, an ID Token is not meant to be sent to a resource server. They are only meant to be used by the client to verify the 
+                authentication status of the user.</div>
 
 <pre class='prettyprint lang-typescript'>
 &lt;div class="auth-container"&gt;
@@ -499,7 +499,7 @@ and wrapping the roles and other user metadata in the JWT. It is signed the same
 </div>
 
 Notice with this flow, there is no mention of scopes. This is because the token that is provided to our backend endpoint upon redirection is not an access token. Therefore, no scopes
-are required as the token only contains data about who the user is, and does not grant the application with access to any other information. This user information can be used to create, yet again, a local access token
+are required as the token only contains data about who the user is, and does not grant the application with access to any other information. This user information can be used to create, yet again, a local access token.
 
 
 
@@ -547,17 +547,17 @@ export async function auth_id_token(req: Request, res: Response) {
 }
 </pre>
 
-The code in the beginning is a bit different, as this time we must first verify the csrf token sent to us in the body of the request matches the cookie set by Google.
-If these two match, the process can continue. After this, the Id token is verified using the Google library. Upon successful verification, the user email is extracted from the payload, and then it is business as usual. Inserting or finding our user, and creating a JWT from the information.  
+The code in the beginning is a bit different, as this time we must first verify the CSRF token sent to us in the body of the request matches the cookie set by Google.
+If these two match, the process can continue. After this, the ID Token is verified using the Google library. Upon successful verification, the user email is extracted from the payload, and then it is business as usual. Inserting or finding our user, and creating a JWT from the information.  
 
 <h3>SSO</h3>
 
 SSO is a way to allow a user to sign in once, and afterwards access an entire suite of applications without signing in again. With SSO, there is one more key term that is useful
-to understand
+to understand.
 
                 <dl>
-                  <dt>Service Proivder</dt>
-                  <dd>The owner of the service which a user is attempting to access, typically via SSO</dd>
+                  <dt>Service Provider</dt>
+                  <dd>The owner of the service which a user is attempting to access, typically via SSO.</dd>
                 </dl>
 
                 <br>
@@ -566,11 +566,11 @@ to understand
 SSO can be implemented in many ways, although two of the most popular flows are IDP initiated SSO and service provider initiated SSO. 
 With IDP initiated SSO, the IDP reaches out to the service provider, and supplies proof of identity for a user. The service provider then attempts to verify the proof, and can either allow or deny access to the service. If accepted, the user can either be redirected to the service the service provider offers directly, or a link
 can be generated that sends client credentials to the service provider when clicked, allowing access at a later point. Service provider initiated SSO is similar, although 
-is kicked off when a user attempts to navigate to a service without yet being authenticated. The service provider redirects the user to the IDP, where they then can sign in. After this,the IDP once again communicates directly with the service provider. The IDP sends proof of authentication, and if the service provider accepts, the user is redirected to the service, and a session is initiated. There are two major ways that IDPs can provide the proof of authentication. One of these, which is an enterprise standard, is called SAML. After authentication, a SAML assertion is created and sent to the service provider in a SAML response, along with some other data. The service provider can parse the SAML response, and validate a user to begin a session. SAML assertions and other parts of the protocol are written in XML, making it a bit difficult to read. Another, newer format, is one that has already been mentioned: OIDC. With OIDC, the flow is extremely similar, although rather than XML, information written with JSON.
+is kicked off when a user attempts to navigate to a service without yet being authenticated. The service provider redirects the user to the IDP, where they then can sign in. After this, the IDP once again communicates directly with the service provider. The IDP sends proof of authentication, and if the service provider accepts, the user is redirected to the service, and a session is initiated. There are two major ways that IDPs can provide the proof of authentication. One of these, which is an enterprise standard, is called SAML. After authentication, a SAML assertion is created and sent to the service provider in a SAML response, along with some other data. The service provider can parse the SAML response, and validate a user to begin a session. SAML assertions and other parts of the protocol are written in XML, making it a bit difficult to read. Another, newer format, is one that has already been mentioned: OIDC. With OIDC, the flow is extremely similar, although rather than XML, information written with JSON.
 
     <h3>Service Provider Initiated SSO Example</h3>
-    Within the same github repository, I have set up an example of a service provider initiated SSO flow between a service provider called Grafana, and an IDP called Keycloak. 
-    Both of these services are running in docker, and most of the setup is simple configuration. Here is the docker container that spins up the IDP and service.
+    Within the same GitHub repository, I have set up an example of a service provider initiated SSO flow between a service provider called Grafana, and an IDP called Keycloak. 
+    Both of these services are running in Docker, and most of the setup is simple configuration. Here is the Docker container that spins up the IDP and service.
 
 
 <pre class='prettyprint lang-typescript'>
@@ -616,18 +616,18 @@ volumes:
   grafana-data:
 </pre>
 
-In order to setup the integration, there are a couple of things that have to be done. Firstly, a client application has to be created in Keycloak so that the IDP knows to accept 
-incomming requests from Grafana. 
+In order to set up the integration, there are a couple of things that have to be done. Firstly, a client application has to be created in Keycloak so that the IDP knows to accept 
+incoming requests from Grafana. 
 
 
 <div class="image-description-block">
     <img class="keycloak-settings" src="./images/sso/keycloaksettings.png">
-    <p>Within the keycloak UI, a client is created and information about where our application is running, what type of authentication flow we are using, and where we should redirect to after authentication is specified.
+    <p>Within the Keycloak UI, a client is created and information about where our application is running, what type of authentication flow we are using, and where we should redirect to after authentication is specified.
     </p>
 </div>
 
 
-Then, the grafana.ini configuration file is modified to specify Keycloak configuration details, so that Grafana can redirect users to log in via the IDP properly
+Then, the grafana.ini configuration file is modified to specify Keycloak configuration details, so that Grafana can redirect users to log in via the IDP properly.
 
 
 <pre class='prettyprint lang-typescript'>
@@ -648,7 +648,7 @@ role_attribute_path = contains(roles[*], &#x27;admin&#x27;) &amp;&amp; &#x27;Adm
 </pre>
 
 Important OAuth settings are specified, such as the scopes Grafana has access to, some of which are required to fetch user info. Additionally 
-the urls which Keycloak serves oauth endpoints at are defined, so that Grafana can complete the auth flow and request user info after receiving an access token from Keycloak
+the URLs which Keycloak serves OAuth endpoints at are defined, so that Grafana can complete the auth flow and request user info after receiving an access token from Keycloak
 . With this all in place, the setup is complete. 
 
 <div class="image-description-block">
@@ -669,7 +669,7 @@ Redirect to Keycloak login form. After entering their credentials, Keycloak will
 <div class="image-description-block">
 <img class="grafana-ui" src="./images/sso/grafana.png">
 <p>
-Once Grafana gathers user info and validates the authentication, a session is created and the user is redirected to the Grafana UI
+Once Grafana gathers user info and validates the authentication, a session is created and the user is redirected to the Grafana UI.
 </p>
 </div>
         

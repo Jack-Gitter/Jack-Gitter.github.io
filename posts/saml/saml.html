@@ -16,24 +16,24 @@
     <main>
         <article>
             <a href="https://jack-gitter.github.io" class="top-right-button">🏠</a>
-			<h2>What is SSO</h2>
-				Single sign on, otherwise known as SSO, is a technique that allows an end user to sign in to a central authority once, and access an entire suite of applications without having to authenticate into each individual service. Before understanding the intricacies of SSO, there are a couple of useful terms to define
+			<h2>What Is SSO</h2>
+				Single sign on, otherwise known as SSO, is a technique that allows an end user to sign in to a central authority once, and access an entire suite of applications without having to authenticate into each individual service. Before understanding the intricacies of SSO, there are a couple of useful terms to define.
 
                 <dl class="light-gray">
                   <dt>Identity Provider</dt>
-                  <dd>The identity provider, or IDP, is the entity that handles authentication for users. Examples of popular IDPs are Okta, Auth0, and Azure</dd>
+                  <dd>The identity provider, or IDP, is the entity that handles authentication for users. Examples of popular IDPs are Okta, Auth0, and Azure.</dd>
 
                   <dt>Service Provider</dt>
                   <dd>
-					  The service provider, or SP, is the application that the user is attempting to access after authentication. Examples of popular SPs are Github,
-					  Twitter, and Facebook
+					  The service provider, or SP, is the application that the user is attempting to access after authentication. Examples of popular SPs are GitHub,
+					  Twitter, and Facebook.
 				  </dd>
                 </dl>
 
 			<h2>IDP Initiated SSO</h2>
 			<p>
 			IDP initiated SSO is one of the two main SSO flows. IDP initiated SSO entails the user initially signing into their identity provider. After authentication, 
-			they are able to click into individual service providers without having to enter credentials for each
+			they are able to click into individual service providers without having to enter credentials for each.
 
 
             <div class="image-description-block">
@@ -48,7 +48,7 @@
 				IDP initiated SSO basics
 				<ol>
 					<li>
-						User navigates to their IDP to login
+						User navigates to their IDP to log in.
 						<div class="image-description-block">
 							<img src="./images/okta login.png">
 							<p>
@@ -57,17 +57,17 @@
 						</div>
 					</li>
 					<li>
-						User enters authentication information and signs in, after which the IDP creates a session and gathers necessary persisted information 
+						User enters authentication information and signs in, after which the IDP creates a session and gathers necessary persisted information. 
 					</li>
 					<li>
-						The IDP utilizes the persisted user information to create a message to send to the service provider
+						The IDP utilizes the persisted user information to create a message to send to the service provider.
 					</li>
 					<li>
 						When the user clicks the element to navigate into a service provider, the message the IDP created that contains the user information 
-						is sent to the service provider
+						is sent to the service provider.
 					</li>
 					<li>
-						The service providers validates the information is from the IDP (amongst other things), and creates a user session 
+						The service provider validates the information is from the IDP (amongst other things), and creates a user session. 
 					</li>
 				</ol>
 
@@ -77,34 +77,34 @@
 				<h3>High Level Walk Through</h3>
 				<ol>
 					<li>
-						User navigates to their SP of choice, for example LinkedIn
+						User navigates to their SP of choice, for example LinkedIn.
 					</li>
 					<li>
 						The user clicks a button, such as "Sign in with Google", after which the service provider sends an authentication 
-						request to the IDP 
+						request to the IDP. 
 					</li>
 					<li>
-						The IDP will receive the request, and redirect the user to the IDP's login screen
+						The IDP will receive the request, and redirect the user to the IDP's login screen.
 					</li>
 					<li>
-						The user signs in, and the IDP once again creates the message containing user information to send to the SP
+						The user signs in, and the IDP once again creates the message containing user information to send to the SP.
 					</li>
 					<li>
-						The IDP automatically sends this user information to the SP, and if accepted the user is automatically redirected to the SP's website
+						The IDP automatically sends this user information to the SP, and if accepted the user is automatically redirected to the SP's website.
 					</li>
 					<li>
-						The service provider verifies in the information is from the IDP (amongst other things), and then creates the user session
+						The service provider verifies the information is from the IDP (amongst other things), and then creates the user session.
 					</li>
 				</ol>
 
-			<h2>What is XML</h2>
+			<h2>What Is XML</h2>
 			XML, also known as extensible markup language, 
 			is the format in which messages are sent between the IDP and the SP. It is important to establish a "language" to 
-			communicate with, so that messages can be parsed and processed easily
-			<h2>What is SAML</h2>
-			SAML, or security assertion markup language, is an open standard which utilizes XML. It is a defined schema which specifies how to write XML to transfer authentication information between service providers and identity providers
+			communicate with, so that messages can be parsed and processed easily.
+			<h2>What Is SAML</h2>
+			SAML, or security assertion markup language, is an open standard which utilizes XML. It is a defined schema which specifies how to write XML to transfer authentication information between service providers and identity providers.
 			<h3>SAML Request</h3>
-			A SAML request is sent from the SP to the IDP during SP initiated SSO. It is a request for the IDP to handle user authentication. Below is an example of a SAML request
+			A SAML request is sent from the SP to the IDP during SP initiated SSO. It is a request for the IDP to handle user authentication. Below is an example of a SAML request.
 
 			<pre class="prettyprint lang-xml" id="xml-block">
 &lt;samlp:AuthnRequest xmlns:samlp=&quot;urn:oasis:names:tc:SAML:2.0:protocol&quot;
@@ -120,7 +120,7 @@
 &lt;/samlp:AuthnRequest&gt;
 			</pre>
 
-				Furthermore, here is a breakdown of some of the important aspects of this request
+				Furthermore, here is a breakdown of some of the important aspects of this request.
 
 				<br>
 					<dl class="light-gray">
@@ -128,31 +128,31 @@
 					  <dd>The authentication request. Acts as the wrapper for the request from the SP to the IDP. It has a couple of key attributes
 					  <ul>
 						<li style="margin-left: 20px">
-							ID: <span>The specific AuthnRequest ID. Unique for each request. This is used in the SAML response to indicate which request the response is tied to</span>
+							ID: <span>The specific AuthnRequest ID. Unique for each request. This is used in the SAML response to indicate which request the response is tied to.</span>
 						</li >
 						<li style="margin-left: 20px">
-							Issue Instant: <span>The time when the request was created</span>
+							Issue Instant: <span>The time when the request was created.</span>
 						</li>
 						<li style="margin-left: 20px">
-							Destination: <span>Where the request is being sent to</span>
-						</li>
-						<l style="margin-left: 20px">
-							Assertion Consumer Service URL: <span>Where the IDP should send the SAML response to</span>
+							Destination: <span>Where the request is being sent to.</span>
 						</li>
 						<li style="margin-left: 20px">
-							Protocol Binding: <span>The means by which the IDP should send the SAML response</span>
+							Assertion Consumer Service URL: <span>Where the IDP should send the SAML response to.</span>
+						</li>
+						<li style="margin-left: 20px">
+							Protocol Binding: <span>The means by which the IDP should send the SAML response.</span>
 						</li>
 					  </ul>
 					  </dd>
 					  <dt>Issuer</dt>
-					  <dd>The creator of the AuthnRequest</dd>
+					  <dd>The creator of the AuthnRequest.</dd>
 					</dl>
 
 				These, by no means, are the only possible fields in a SAML request. There are many more included in the specification. Microsoft has a decent overview in their
-				<a href="https://learn.microsoft.com/en-us/entra/identity-platform/single-sign-on-saml-protocol#authnrequest">documentation</a>
+				<a href="https://learn.microsoft.com/en-us/entra/identity-platform/single-sign-on-saml-protocol#authnrequest">documentation</a>.
 
 			<h3>SAML Response</h3>
-			A SAML response is a crucial part of both the IDP initiated and SP initiated SSO flows. This is the message containing proof of the user authentication, along with user information. It is sent from the IDP to the SP. Below is an example of a rudimentary SAML response
+			A SAML response is a crucial part of both the IDP initiated and SP initiated SSO flows. This is the message containing proof of the user authentication, along with user information. It is sent from the IDP to the SP. Below is an example of a rudimentary SAML response.
 
 			<pre class="prettyprint lang-xml" id="xml-block">
 &lt;samlp:Response
@@ -214,83 +214,83 @@
 &lt;/samlp:Response&gt;
 			</pre>
 
-	Below is listed some of the most important fields, along with their purpose
+	Below is listed some of the most important fields, along with their purpose.
 
                 <dl class='light-gray'>
                   <dt>Response</dt>
                   <dd>The outer wrapper of the information sent from IDP to SP. It has a couple of important attributes
 					  <ul>
-						  <li style="margin-left: 20px">ID : <span>The id for this response. Unique for each response<span></li>
-						  <li style="margin-left: 20px">Issue Instant : <span>When the response was created</span></li>
-						  <li style="margin-left: 20px">Destination : <span>Where the response is being sent to, in URL format</span></li>
+						  <li style="margin-left: 20px">ID : <span>The ID for this response. Unique for each response.<span></li>
+						  <li style="margin-left: 20px">Issue Instant : <span>When the response was created.</span></li>
+						  <li style="margin-left: 20px">Destination : <span>Where the response is being sent to, in URL format.</span></li>
 						  <li style="margin-left: 20px">In Response To : <span>The ID of the SAML request that corresponds to the response. 
-								  In this example it is blank, as this was an IDP initiated SSO payload</span></li>
+								  In this example it is blank, as this was an IDP initiated SSO payload.</span></li>
 					  </ul>
 				  </dd>
                   <dt>Issuer</dt>
-                  <dd>The IDP's name</dd>
+                  <dd>The IDP's name.</dd>
                   <dt>Status</dt>
-                  <dd>Conveys whether the sign in was successful or not</dd>
+                  <dd>Conveys whether the sign in was successful or not.</dd>
                   <dt>Assertion</dt>
 					<dd>The main element encompassing most of the user and authentication 
-						information. The following are the most important inclusions that reside within the assertion</dd>
+						information. The following are the most important inclusions that reside within the assertion.</dd>
 							<dt style="margin-left: 20px">Issuer</dt>
-							<dd style="margin-left: 40px">The IDP's name</dd>
+							<dd style="margin-left: 40px">The IDP's name.</dd>
 							<dt style="margin-left: 20px">Signature</dt>
-							<dd style="margin-left: 40px">Digital signature of the assertion contents</dd>
+							<dd style="margin-left: 40px">Digital signature of the assertion contents.</dd>
 							<dt style="margin-left: 20px">Subject</dt>
-							<dd style="margin-left: 40px">Defines who the SAML assertion is about. Contains a NameID field which represents the authenticated user. There are multiple different formats for NameID, and they can be persistent or transient. The format depends the support of the SP and IDP</dd>
+							<dd style="margin-left: 40px">Defines who the SAML assertion is about. Contains a NameID field which represents the authenticated user. There are multiple different formats for NameID, and they can be persistent or transient. The format depends the support of the SP and IDP.</dd>
 							<dt style="margin-left: 20px">Conditions</dt>
-							<dd style="margin-left: 40px">Often defines a NotBefore and NotOnOrAfter fields, determining what time period the assertion is valid for</dd>
+							<dd style="margin-left: 40px">Often defines a NotBefore and NotOnOrAfter fields, determining what time period the assertion is valid for.</dd>
 							<dt style="margin-left: 20px">Audience</dt>
-							<dd style="margin-left: 40px">Contains the URI that identifies the intended recipient of the SAML Response</dd>
+							<dd style="margin-left: 40px">Contains the URI that identifies the intended recipient of the SAML response.</dd>
 							<dt style="margin-left: 20px">Attribute Statement</dt>
-							<dd style="margin-left: 40px">Contains claims about the user, typically additional information that the IDP would store such as email, name, etc</dd>
+							<dd style="margin-left: 40px">Contains claims about the user, typically additional information that the IDP would store such as email, name, etc.</dd>
 							<dt style="margin-left: 20px">AuthnStatement</dt>
-							<dd style="margin-left: 40px">Describes what method the user authenticated with, such as a password. Also provides timestamp information similar to conditions</dd>
+							<dd style="margin-left: 40px">Describes what method the user authenticated with, such as a password. Also provides timestamp information similar to conditions.</dd>
                 </dl>
 
 
-				To find out more, visit Microsoft's <a href='https://learn.microsoft.com/en-us/entra/identity-platform/single-sign-on-saml-protocol#response'>documentation</a>
+				To find out more, visit Microsoft's <a href='https://learn.microsoft.com/en-us/entra/identity-platform/single-sign-on-saml-protocol#response'>documentation</a>.
 				
 			<h2>Bindings</h2>
-			In order to send SAML requests and responses between SPs and IDPs, there must be agreed upon conventions and protocols. The protocol used for SAML is HTTP, and there are two main, distinct ways that these request can be sent. These are called bindings. Both the IDP and SP can define their own preferred bindings
+			In order to send SAML requests and responses between SPs and IDPs, there must be agreed upon conventions and protocols. The protocol used for SAML is HTTP, and there are two main, distinct ways that these request can be sent. These are called bindings. Both the IDP and SP can define their own preferred bindings.
 
-			<h3>Post binding</h3>
+			<h3>Post Binding</h3>
 			When the post binding is used, communication between IDP and SP is done through an HTTP POST request. It is most commonly supported by service providers, rather than 
 			IDPs. This request is expected to be performed via HTTP form control, and has two important fields. 
 
                 <dl class="light-gray">
                   <dt>SAMLResponse</dt>
                   <dd>
-					the SAML response, base64 encoded
+					The SAML response, base64 encoded.
 				  </dd>
 				  <dt>RelayState</dt>
 				  <dd>
-					RelayState: During SP initiated SSO, the IDP must echo back what the SP sent in the SAML Request. In an IDP initiated SSO,
+					RelayState: During SP initiated SSO, the IDP must echo back what the SP sent in the SAML request. In an IDP initiated SSO,
 					the IDP can include the URL of a specific page hosted by the service provider. After the service provider parses and
 					validates the SAML response, the user would be redirected to that URL. 
 					This is not specifically stated in the SAML specification, but is often utilized in modern SAML flows.
 				  </dd>
 				</dl>
-			<h3>Redirect binding</h3>
-			When the redirect binding is used, communication between IDP and SP is done via HTTP GET, and the SAMLResponse and RelayState fields are send as query parameters. 
-			The Redirect binding is the most commonly used format for SAML Requests. By default, the SAML is compressed via the deflate algorithm, the resulting encoded binary is 
-			encoded via base64, and finally urlencoded before sending. 
+			<h3>Redirect Binding</h3>
+			When the redirect binding is used, communication between IDP and SP is done via HTTP GET, and the SAMLResponse and RelayState fields are sent as query parameters. 
+			The redirect binding is the most commonly used format for SAML requests. By default, the SAML is compressed via the deflate algorithm, the resulting encoded binary is 
+			encoded via base64, and finally URL-encoded before sending. 
 
-			<h2>IAmShowcase website</h2>
+			<h2>IAmShowcase Website</h2>
 			For the coming examples, the code implementation is acting as the IDP. In order to fulfill the other half of the SAML flow, a service provider is required. For this, <a href="https://sptest.iamshowcase.com">IAmShowcase</a> can be used, which is able to act as a mock SP and supports both IDP initiated and SP initiated SSO. 
 
 			<h2>Metadata</h2>
 			<p>
-			Before jumping into the code, it's first important to understand IDP and SP metadata. These are files in written in XML which describe the specifics of what both the IDP 
-			and SP expect during the SSO flow. Things such as the SP's assertion consumer service endpoint, the SP's encryption key, the IDPs login request URL, etc.
+			Before jumping into the code, it's first important to understand IDP and SP metadata. These are files written in XML which describe the specifics of what both the IDP 
+			and SP expect during the SSO flow. Things such as the SP's assertion consumer service endpoint, the SP's encryption key, the IDP's login request URL, etc.
 			</p>
-			<h3>Downloading SP metadata</h3>
+			<h3>Downloading SP Metadata</h3>
 				<p>
 				For most service providers, metadata should be downloadable. 
 				Since IAmShowcase is a demo site specifically made to test SAML integration, the download
-				is pretty straight forward
+				is pretty straightforward.
 
 				<div class="image-description-block">
 					<img src="./images/download-sp-meta.png" style="width:100%">
@@ -299,7 +299,7 @@
 					</p>
 				</div>
 
-				The IAmShowcase metadata is as follows
+				The IAmShowcase metadata is as follows:
 
 			<pre class="prettyprint lang-xml" id="xml-block">
 &lt;md:EntityDescriptor xmlns:md=&quot;urn:oasis:names:tc:SAML:2.0:metadata&quot; xmlns:ds=&quot;http://www.w3.org/2000/09/xmldsig#&quot; entityID=&quot;IAMShowcase&quot; validUntil=&quot;2025-12-09T09:13:31.006Z&quot;&gt;
@@ -311,13 +311,13 @@
 &lt;/md:EntityDescriptor&gt; </pre>
 				</p>
 
-			<h3>Creating IDP metadata</h3>
+			<h3>Creating IDP Metadata</h3>
 			<p>
 			Because we are our own IDP in this example, we need to generate IDP metadata. 
 			In order to do so, 
 			first a key pair is required so that the public certificate can be embedded into the IDP metadata, and later the SAML response. The service provider will
 			utilize this public key as a reference to look up internally stored keys, and verify the signature of the SAML response.
-			In order to generate the pair, a simple bash script written with openSSL should suffice.
+			In order to generate the pair, a simple Bash script written with OpenSSL should suffice.
 
 			<pre class="prettyprint lang-bsh">
 #!/bin/bash
@@ -329,7 +329,7 @@ openssl x509 -req -days 365 -signkey <(echo "$KEY") 2>/dev/null</pre>
 			</p>
 
 			To create the IDP metadata, a website such as <a href="https://www.samltool.com/idp_metadata.php">samltool.com</a> can be used. Entering information into the required 
-			fields will produce IDP metadata which looks something like the following
+			fields will produce IDP metadata which looks something like the following:
 
 <pre class="prettyprint lang-xml" id="xml-block">
 &lt;?xml version=&quot;1.0&quot;?&gt;
@@ -357,26 +357,26 @@ openssl x509 -req -days 365 -signkey <(echo "$KEY") 2>/dev/null</pre>
 			</pre>
 
 			Mostly all the information entered into samltool's form is embedded here. From information about the login request endpoint for SP initiated SSO, the IDP's entityID,
-			the public certificate used to verify signature value on the SAML Response, and even a public key that can be used by service providers to encrypt SAML requests.
+			the public certificate used to verify signature value on the SAML response, and even a public key that can be used by service providers to encrypt SAML requests.
 
 			<h3>Implementation</h3>
 				<h4>Samlify</h4>
 				<p>
-				Samlify is a typescript library that can be used for a variety of SAML related tasks. 
+				Samlify is a TypeScript library that can be used for a variety of SAML related tasks. 
 				For our use case, it provides functionality to create and parse both SAML requests and responses.
 				The first thing that should be done when working with samlify is downloading the IDP and SP metadata, 
 				and creating the respective objects. We already took a look at these metadata files, so we can jump right into some examples. 
-				To demonstrate various use cases, I've create a super basic web server that has three functionalities. 
+				To demonstrate various use cases, I've created a super basic web server that has three functionalities. 
 				One is a basic IDP initiated flow with no special SAML response template. Another is an IDP initiated SSO with a custom SAML response template. 
 				The final one is a service provider initiated SSO flow.
 				</p>
 
 
-				<h4>IDP initiated SSO example</h4>
+				<h4>IDP Initiated SSO Example</h4>
 
 				<p>
 				The first example is the most basic: Implementing an IDP initiated SSO with no custom SAML response template. 
-				The following code is used to create the SAML response itself
+				The following code is used to create the SAML response itself.
 				</p>
 
 <pre class='prettyprint lang-typescript'>
@@ -408,13 +408,13 @@ app.get('/sso/iamshowcase/login', async (_req: Request, res: Response) =&gt {
 })
 </pre>
 				Two objects are created that represent the SP and the IDP which utilize the respective metadata files. Also necessary is the 
-				IDP's private key used sign the SAML assertion, generated via the bash script shown earlier. The <span class="inline-code">idp.createLoginResponse</span> method is responsible 
+				IDP's private key used sign the SAML assertion, generated via the Bash script shown earlier. The <span class="inline-code">idp.createLoginResponse</span> method is responsible 
 				for generating the SAML response. It requires the service provider, a SAML request object, which binding to use, and a user object. Because this is 
 				an IDP initiated SSO, I've created a mock SAML request object to pass in. The library will automatically extract relevant user information from the user object, and
 				put it within the NameID and attributes section. Finally, returned is a <span class="inline-code">context</span> variable (the SAML response), 
-				the <span class="inline-code">entityEndpoint</span> which is the ACS URL, and the <span class="inline-code">relayState</span>. For IAMShowcase, 
+				the <span class="inline-code">entityEndpoint</span> which is the ACS URL, and the <span class="inline-code">relayState</span>. For IAmShowcase, 
 				setting the relay state changes the color of the UI of the website, nothing more.
-				This method is used in a simple HTTP get request after hitting the "sso" button on the frontend
+				This method is used in a simple HTTP GET request after hitting the "sso" button on the frontend.
 
 
 
@@ -426,7 +426,7 @@ app.get('/sso/iamshowcase/login', async (_req: Request, res: Response) =&gt {
             </div>
 
 			This is the code that is executed after clicking the SSO button. We parse the response from the HTTP handler in the backend, 
-			and then fill our a form and post submit with the relevant details
+			and then fill out a form and post submit with the relevant details.
 
 
 <pre class='prettyprint lang-typescript'>
@@ -447,7 +447,7 @@ form.submit();
 
 
 				Upon reaching the service provider, we are greeted with the information held within the SAML response. Because this response only contained the bare minimum 
-				information, the information shown is limited. We can see that the UI is a light blue color, as that is what we specified in our relay state
+				information, the information shown is limited. We can see that the UI is a light blue color, as that is what we specified in our relay state.
 
             <div class="image-description-block">
 				<img src="./images/sp-home.png"/>
@@ -457,12 +457,12 @@ form.submit();
             </div>
 
 
-				<h4>IDP initated custom SAML response format example</h4>
+				<h4>IDP Initiated Custom SAML Response Format Example</h4>
 					<p>
 					Most SPs are going to require extra information about the user, 
-					or other specifics surrounding the authentication that is not included by default from samilfy. 
+					or other specifics surrounding the authentication that is not included by default from samlify. 
 					In these instances, samlify allows for IDPs to provide custom XML template for SAML responses. 
-					This is the template used in the following example
+					This is the template used in the following example.
 
 
 			<pre class="prettyprint lang-xml" id="xml-block">
@@ -503,7 +503,7 @@ form.submit();
 					Note the variables encased in {}, which are our template placeholders. These will be replaced with information from various sources, such as the IDP 
 					and SP metadata, the incoming HTTP request (in the event of SP initiated SSO), or from user information the IDP has access to after login. 
 					Additionally, there is the inclusion user attributes, an Authn statement, and audience restriction, most of which service providers will require. 
-					The following code demonstrates how the template is used with samlify
+					The following code demonstrates how the template is used with samlify.
 
 <pre class='prettyprint lang-typescript'>
 export const generateCustomSAMLResponse = async (entityId: string) =&gt {
@@ -575,14 +575,14 @@ const createTemplateCallback = (idp: any, sp: any, user: any, template: string) 
 }
 					</pre>
 
-					The code is fairly similar, and the core principals remain the same. The IDP is supplied the typical metadata information, although we now include 
+					The code is fairly similar, and the core principles remain the same. The IDP is supplied the typical metadata information, although we now include 
 					the custom template. Additionally the <span class="inline-code">wantMessageSigned</span> variable is set, to demonstrate more capabilities of the library. This means samlify 
 					will sign both the message and the assertion automatically. Once again, a mock SAML request is utilized. One more difference in this example is 
 					the inclusion of a mock user, something that could represent a database entity stored at the IDP. We supply all of the same parameters, with the addition 
 					of one new one: a function which takes in our template, and should return the final SAML response. 
-					We then are able to the callback function in order to replace the placeholders within the template with 
+					We then are able to use the callback function in order to replace the placeholders within the template with 
 					information coming from the metadata, user object, and other sources. After logging in via the "custom sso" button in the UI, 
-					more data is visible at the service provider
+					more data is visible at the service provider.
 
 					
 
@@ -590,24 +590,24 @@ const createTemplateCallback = (idp: any, sp: any, user: any, template: string) 
             <div class="image-description-block">
 				<img src="./images/authn.png"/>
                 <p>
-				Authn Information that was included in the SAML Response
+				Authn information that was included in the SAML response
                 </p>
             </div>
             <div class="image-description-block">
 				<img src="./images/attributes.png"/>
                 <p>
-				User attributes that were included in the custom SAML Response
+				User attributes that were included in the custom SAML response
                 </p>
             </div>
             <div class="image-description-block">
 				<img src="./images/details.png"/>
                 <p>
-				Other details, not audience tag
+				Other details, note audience tag
                 </p>
             </div>
-				<h4>SP initiated SSO example</h4>
-					Service provider initiated SSO is a bit more involved. The journey starts at the service provider. For IAMShowcase, they allow you to register IDP metadata, 
-					and they generate a URL which will redirect to your IDPs single sign on service endpoint, as listed in the XML. For this instance, that is
+				<h4>SP Initiated SSO Example</h4>
+					Service provider initiated SSO is a bit more involved. The journey starts at the service provider. For IAmShowcase, they allow you to register IDP metadata, 
+					and they generate a URL which will redirect to your IDP's single sign on service endpoint, as listed in the XML. For this instance, that is:
 
 <pre class="prettyprint lang-xml" id="xml-block">
 &lt;md:SingleSignOnService Binding=&quot;urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect&quot; Location=&quot;http://localhost:3000/saml/auth&quot;/&gt;
@@ -620,13 +620,13 @@ const createTemplateCallback = (idp: any, sp: any, user: any, template: string) 
 https://sptest.iamshowcase.com/ixs?idp=2bf0fa1d7db9ecd60b2c436978513d3c1c5536a8
 </pre>
 
-					After clicking this link, IAmShowcase sends an SAML request to our local service, using the redirect binding
+					After clicking this link, IAmShowcase sends a SAML request to our local service, using the redirect binding.
 
 <pre class="prettyprint link">
 http://localhost:3000/saml/auth?SAMLRequest=fZFRT4MwFIX%2FStP3ja4D3ZpBgi5Gki0uA33wrSsXIYEWe4v68y1sJvNlj809557v3G5Qdm0v0sHV%2BgifA6AjP12rUUyDmA5WCyOxQaFlByicEnm63wk%2BZ6K3xhllWnplue2QiGBdYzQlT8YqmHJjWskWgRKSbWMqI1YxtYSQlSu1Ljmv1lCyu4pxqMJwpU5yeb%2FmFXh9hjhAptFJ7WLKGY9mi8WMhwVngkUi4u%2BUbH2jRssxM6a1c70IgtYo2dYGnVgyxoIRO5CehJL0j%2B%2FRaBw6sDnYr0bB63F3dqO3Y%2B%2F80nkjO6zNt5IIc2W6QCr0FQ6Xmzw0umz0x%2B1znM4iFM9FcZgdXvLCbyBvYHHC9RKabEY8MVW1JMnSfX4J3QRXk%2BT8%2Bv%2BTyS8%3D
 </pre>
 
-					The code to handle this request is below
+					The code to handle this request is below.
 
 <pre class="prettyprint lang-typescript">
 export const parseSpInitiatedLoginRequest = async (req: any, entityId: string) =&gt {
@@ -680,8 +680,8 @@ app.get('/saml/auth', async (req: Request, res: Response) =&gt {
                 </p>
             </div>
 
-			Upon filling out the username and password and hitting login, the form calls our post
-			login endpoint
+			Upon filling out the username and password and hitting login, the form calls our POST
+			login endpoint.
 
 <pre class="prettyprint lang-typescript">
 export const generateSpInitiatedSAMLResponse  = async (email: string, issuer: string, id: string) => {

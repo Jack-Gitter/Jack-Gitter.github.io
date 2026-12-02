@@ -15,7 +15,7 @@
     <main>
         <article>
             <a href="https://jack-gitter.github.io" class="top-right-button">🏠</a>
-            <h1>How To Know if an Application Can Handle Production Traffic</h1>
+            <h1>How to Know If an Application Can Handle Production Traffic</h1>
             <p class="date">July 2, 2025</p>
 
             Many efforts are typically focused on unit, integration, and e2e tests to ensure that applications
@@ -33,7 +33,7 @@
             <h1>Basic Application Setup</h1>
             
             In order to demonstrate stress testing an application, I've developed an extremely simple NestJS API which acts as a 
-            backend to a boating rental service. I've created the necessary controllers, services, entities, and database connections as shown below
+            backend to a boating rental service. I've created the necessary controllers, services, entities, and database connections as shown below.
 
 
 <pre class="prettyprint lang-typescript">@Controller('boats')
@@ -249,13 +249,13 @@ export class Boat {
             developer. Once acquainted with the syntax, it is very easy to run tests, set thresholds, and analyze results. 
             K6 is actually not built upon the NodeJS runtime but rather a proprietary runtime. 
             As such, K6 files are self contained and are not meant to be incorporated into existing tests such as 
-            Jest tests. In order to install, any package manager should do. I am running on mac, so I used brew.
+            Jest tests. In order to install, any package manager should do. I am running on Mac, so I used Homebrew.
 
 <pre class="prettyprint lang-typescript">
 brew install k6
 </pre>
 
-            K6 is Typescript compatible. In order to install types, you can run
+            K6 is TypeScript compatible. In order to install types, you can run:
 
 <pre class="prettyprint lang-typescript">
 npm install --save @types/k6
@@ -264,7 +264,7 @@ npm install --save @types/k6
             After installing the program and type definitions, the first tests can be created.
 
 
-            <h1>Writing tests</h1>
+            <h1>Writing Tests</h1>
 
             In order to write tests in K6, each test is defined in its own file. The most basic requirements for a test file is that it exports a 
             default function. This function is what is ran when the test itself is ran. Here is a simple test created for the boats API that 
@@ -383,11 +383,11 @@ export default function () {
             </p>
 
 
-            <h1>Running tests</h1>
+            <h1>Running Tests</h1>
 
 
             In order to run these tests, a database connection is required with some data pre-populated. For this, I'm using Docker to spin up 
-            a simple Postgres database
+            a simple Postgres database.
 
 <pre class="prettyprint lang-typescript">
 services:
@@ -416,7 +416,7 @@ npm i -g wait-on
 
 This command allows for delayed test execution, ensuring that the application is spun up prior to running tests. 
 
-Finally, in order to actually run the tests, the K6 binary which comes installed with the package from homebrew is used. The entire command used to run the 
+Finally, in order to actually run the tests, the K6 binary which comes installed with the package from Homebrew is used. The entire command used to run the 
 test is as follows: 
 
 <pre class="prettyprint lang-typescript">
@@ -424,8 +424,8 @@ test is as follows:
 </pre>
 
 
-First, the docker container is spun up in the background. Next, the application is run in the background. Wait-on waits for the port 3000 to be occupied by our API, 
-but also sleeps for 5 seconds afterwards to allow nest to bootstrap all necessary modules. Afterwards, K6 is used to run both of the tests. Finally,
+First, the Docker container is spun up in the background. Next, the application is run in the background. Wait-on waits for the port 3000 to be occupied by our API, 
+but also sleeps for 5 seconds afterwards to allow Nest to bootstrap all necessary modules. Afterwards, K6 is used to run both of the tests. Finally,
 the application is cleaned up by killing port 3000. 
             <p>
             <a href="https://github.com/Jack-Gitter/stress-testing">Link to the GitHub repository</a>
